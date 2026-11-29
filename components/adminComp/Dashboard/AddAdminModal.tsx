@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { FiEye, FiEyeOff } from "react-icons/fi";
+import { FiEye, FiEyeOff, FiMail, FiUser } from "react-icons/fi";
 import { toast } from "sonner";
 import { useAddAdminMutation } from "@/features/admin/useAdminQueries";
 import AdminSlideDrawer from "@/components/adminComp/Common/AdminSlideDrawer";
@@ -29,12 +29,7 @@ export default function AddAdminModal({ isOpen, onClose }: AddAdminModalProps) {
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (
-      !firstName.trim() ||
-      !lastName.trim() ||
-      !email.trim() ||
-      !password
-    ) {
+    if (!firstName.trim() || !lastName.trim() || !email.trim() || !password) {
       toast.error("Please fill in all required fields.");
       return;
     }
@@ -53,79 +48,92 @@ export default function AddAdminModal({ isOpen, onClose }: AddAdminModalProps) {
       onClose={onClose}
       title="Add New Administrator"
       subtitle="Create credentials and grant dashboard access"
-      maxWidthClass="max-w-md"
+      maxWidthClass="max-w-xl"
     >
-      <form onSubmit={handleSubmit} className="flex h-full flex-col justify-between" noValidate>
-        <div className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+        <div className="space-y-4 rounded-2xl border border-[#E2E8F3] bg-[#F9F7F4] p-5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#2B5FA6]">
+            Administrator Account
+          </p>
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="add-admin-first-name"
-                className="block text-[12px] font-medium text-[#202326]"
+                className="block text-[12px] font-semibold text-[#202326]"
                 style={{ fontFamily: "var(--font-inter)" }}
               >
-                First Name
+                First Name *
               </label>
-              <input
-                id="add-admin-first-name"
-                type="text"
-                required
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                placeholder="First name"
-                className="mt-1.5 w-full rounded-xl border border-[#D0D9EA] px-3.5 py-2.5 text-[13px] text-[#202326] focus:border-[#1B3A6B] focus:outline-none"
-                style={{ fontFamily: "var(--font-inter)" }}
-              />
+              <div className="relative mt-1.5">
+                <FiUser className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#9BA5A0]" />
+                <input
+                  id="add-admin-first-name"
+                  type="text"
+                  required
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  placeholder="First name"
+                  className="w-full rounded-xl border border-[#D0D9EA] bg-white py-2.5 pr-3.5 pl-10 text-[13px] text-[#202326] focus:border-[#1B3A6B] focus:outline-none"
+                  style={{ fontFamily: "var(--font-inter)" }}
+                />
+              </div>
             </div>
 
             <div>
               <label
                 htmlFor="add-admin-last-name"
-                className="block text-[12px] font-medium text-[#202326]"
+                className="block text-[12px] font-semibold text-[#202326]"
                 style={{ fontFamily: "var(--font-inter)" }}
               >
-                Last Name
+                Last Name *
               </label>
-              <input
-                id="add-admin-last-name"
-                type="text"
-                required
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                placeholder="Last name"
-                className="mt-1.5 w-full rounded-xl border border-[#D0D9EA] px-3.5 py-2.5 text-[13px] text-[#202326] focus:border-[#1B3A6B] focus:outline-none"
-                style={{ fontFamily: "var(--font-inter)" }}
-              />
+              <div className="relative mt-1.5">
+                <FiUser className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#9BA5A0]" />
+                <input
+                  id="add-admin-last-name"
+                  type="text"
+                  required
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  placeholder="Last name"
+                  className="w-full rounded-xl border border-[#D0D9EA] bg-white py-2.5 pr-3.5 pl-10 text-[13px] text-[#202326] focus:border-[#1B3A6B] focus:outline-none"
+                  style={{ fontFamily: "var(--font-inter)" }}
+                />
+              </div>
             </div>
           </div>
 
           <div>
             <label
               htmlFor="add-admin-email"
-              className="block text-[12px] font-medium text-[#202326]"
+              className="block text-[12px] font-semibold text-[#202326]"
               style={{ fontFamily: "var(--font-inter)" }}
             >
-              Email Address
+              Email Address *
             </label>
-            <input
-              id="add-admin-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@example.com"
-              className="mt-1.5 w-full rounded-xl border border-[#D0D9EA] px-3.5 py-2.5 text-[13px] text-[#202326] focus:border-[#1B3A6B] focus:outline-none"
-              style={{ fontFamily: "var(--font-inter)" }}
-            />
+            <div className="relative mt-1.5">
+              <FiMail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#9BA5A0]" />
+              <input
+                id="add-admin-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@example.com"
+                className="w-full rounded-xl border border-[#D0D9EA] bg-white py-2.5 pr-3.5 pl-10 text-[13px] text-[#202326] focus:border-[#1B3A6B] focus:outline-none"
+                style={{ fontFamily: "var(--font-inter)" }}
+              />
+            </div>
           </div>
 
           <div>
             <label
               htmlFor="add-admin-password"
-              className="block text-[12px] font-medium text-[#202326]"
+              className="block text-[12px] font-semibold text-[#202326]"
               style={{ fontFamily: "var(--font-inter)" }}
             >
-              Password
+              Password *
             </label>
             <div className="relative mt-1.5">
               <input
@@ -135,7 +143,7 @@ export default function AddAdminModal({ isOpen, onClose }: AddAdminModalProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="w-full rounded-xl border border-[#D0D9EA] py-2.5 pr-10 pl-3.5 text-[13px] text-[#202326] focus:border-[#1B3A6B] focus:outline-none"
+                className="w-full rounded-xl border border-[#D0D9EA] bg-white py-2.5 pr-10 pl-3.5 text-[13px] text-[#202326] focus:border-[#1B3A6B] focus:outline-none"
                 style={{ fontFamily: "var(--font-inter)" }}
               />
               <button
@@ -153,11 +161,11 @@ export default function AddAdminModal({ isOpen, onClose }: AddAdminModalProps) {
           </div>
         </div>
 
-        <div className="mt-8 flex items-center justify-end gap-3 border-t border-[#E2E8F3] pt-4">
+        <div className="flex items-center justify-end gap-3 border-t border-[#E2E8F3] pt-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#D0D9EA] px-4 py-2.5 text-[13px] font-medium text-[#65706B] transition-colors hover:bg-[#F0F3FA]"
+            className="rounded-xl border border-[#D0D9EA] bg-white px-4 py-2.5 text-[13px] font-medium text-[#65706B] transition-colors hover:bg-[#F0F3FA]"
             style={{ fontFamily: "var(--font-inter)" }}
           >
             Cancel

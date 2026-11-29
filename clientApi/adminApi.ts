@@ -107,8 +107,13 @@ export async function addAdmin(
   payload: AddAdminRequestDto
 ): Promise<ApiResponse<string>> {
   const response = await apiClient.post<ApiResponse<string>>(
-    "/api/Auth/add-admin",
-    payload
+    "/api/Admins",
+    {
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      email: payload.email,
+      password: payload.password,
+    }
   );
   return response.data;
 }
@@ -116,11 +121,11 @@ export async function addAdmin(
 export async function updateAdminProfile(
   input: UpdateAdminProfileInput
 ): Promise<ApiResponse<UpdateAdminRequestDto>> {
-  // Phone is hidden in UI and always sent as 11 zeros per backend requirements
   const payload: UpdateAdminRequestDto = {
-    userName: input.userName,
+    firstName: input.firstName,
+    lastName: input.lastName,
     email: input.email,
-    phoneNumber: "00000000000",
+    phoneNumber: input.phoneNumber?.trim() || "00000000000",
   };
   const response = await apiClient.put<ApiResponse<UpdateAdminRequestDto>>(
     "/api/Admins/update",

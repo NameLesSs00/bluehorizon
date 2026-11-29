@@ -28,7 +28,11 @@ export interface RefreshTokenRequestDto {
 export interface AdminUserItem {
   id: string;
   username: string;
+  firstName?: string;
+  lastName?: string;
+  fullName?: string;
   email: string;
+  phoneNumber?: string;
   createdAt: string;
   role?: AdminRole;
   roles?: AdminRole[];
@@ -56,12 +60,15 @@ export interface AddAdminRequestDto {
 }
 
 export interface UpdateAdminProfileInput {
-  userName: string;
+  firstName: string;
+  lastName: string;
   email: string;
+  phoneNumber?: string;
 }
 
 export interface UpdateAdminRequestDto {
-  userName: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phoneNumber: string;
 }

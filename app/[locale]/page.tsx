@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getHeroesServer } from "@/clientApi/heroesServerApi";
 import HomePage from "@/components/UserComp/Home/HomePage";
 import { buildPageMetadata } from "@/shared/utils/seoMetadata";
 import { buildOrganizationJsonLd } from "@/shared/utils/jsonLd";
@@ -37,8 +38,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
-export default async function Home() {
-  const orgJsonLd = buildOrganizationJsonLd();
+export default async function Home({ params }: PageProps) {
+  const { locale } = await params;
+  const [orgJsonLd, initialHeroes] = await Promise.all([
+    Promise.resolve(buildOrganizationJsonLd()),
+    getHeroesServer(locale),
+  ]);
 
   return (
     <>
@@ -47,7 +52,7 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
       />
-      <HomePage />
+      <HomePage initialHeroes={initialHeroes} />
     </>
   );
 }

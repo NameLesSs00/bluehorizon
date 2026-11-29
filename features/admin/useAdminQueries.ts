@@ -146,8 +146,16 @@ export function useUpdateAdminProfileMutation(onSuccessCallback?: () => void) {
       return { res, input };
     },
     onSuccess: async ({ res, input }) => {
+      const fullName = [
+        res.data?.firstName || input.firstName,
+        res.data?.lastName || input.lastName,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .trim();
+
       updateCurrentUser({
-        userName: res.data?.userName || input.userName,
+        userName: fullName,
         email: res.data?.email || input.email,
       });
       toast.success(res.message || "Profile updated successfully");

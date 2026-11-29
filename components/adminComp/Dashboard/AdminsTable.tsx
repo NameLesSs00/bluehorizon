@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import {
@@ -147,7 +147,9 @@ export default function AdminsTable({
                               className="text-[15px] font-semibold text-[#202326]"
                               style={{ fontFamily: "var(--font-inter)" }}
                             >
-                              {admin.username}
+                              {admin.firstName && admin.lastName
+                                ? `${admin.firstName} ${admin.lastName}`
+                                : admin.fullName || admin.username}
                             </span>
                             {isCurrentUser && (
                               <span

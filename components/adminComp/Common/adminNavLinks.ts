@@ -5,6 +5,7 @@ import {
   FiGrid,
   FiHelpCircle,
   FiHome,
+  FiImage,
   FiInbox,
   FiLayers,
   FiLink2,
@@ -37,6 +38,13 @@ export function getAdminNavLinks(pathname: string): AdminNavItem[] {
       href: "/admin/contacts",
       icon: FiInbox,
       active: pathname.startsWith("/admin/contacts"),
+      superAdminOnly: false,
+    },
+    {
+      label: "Hero Images",
+      href: "/admin/heroes",
+      icon: FiImage,
+      active: pathname.startsWith("/admin/heroes"),
       superAdminOnly: false,
     },
     {

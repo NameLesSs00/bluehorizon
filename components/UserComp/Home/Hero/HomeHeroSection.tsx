@@ -1,17 +1,63 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { getFullImageUrl } from "@/clientApi/blogsApi";
+import { useHeroesQuery } from "@/features/heroes/useHeroesQueries";
 import { useTranslation } from "@/features/i18n/useTranslation";
+import { PaginatedHeroesData } from "@/models/hero";
 import { LUXURY_EASE } from "@/shared/utils/motionPresets";
 import HeroBannerContent from "./HeroBannerContent";
 import HeroSearchFilterCard from "./HeroSearchFilterCard";
 
-export default function HomeHeroSection() {
-  const { direction } = useTranslation();
+const SLIDE_INTERVAL_MS = 6000;
+
+interface HomeHeroSectionProps {
+  initialHeroes?: PaginatedHeroesData;
+}
+
+export default function HomeHeroSection({
+  initialHeroes,
+}: HomeHeroSectionProps) {
+  const { locale, direction } = useTranslation();
   const isRtl = direction === "rtl";
   const heroRef = useRef<HTMLElement>(null);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const { data: heroesData, isLoading } = useHeroesQuery(
+    {
+      Language: locale,
+      PageNumber: 1,
+      PageSize: 20,
+    },
+    initialHeroes
+  );
+
+  const slides = useMemo(
+    () =>
+      [...(heroesData?.items ?? [])].sort(
+        (a, b) => a.displayOrder - b.displayOrder
+      ),
+    [heroesData?.items]
+  );
+
+  const safeIndex = slides.length > 0 ? activeIndex % slides.length : 0;
+  const activeSlide = slides.length > 0 ? slides[safeIndex] : null;
+  const activeImageSrc = activeSlide?.imageUrl
+    ? getFullImageUrl(activeSlide.imageUrl)
+    : "";
+
+  useEffect(() => {
+    if (slides.length <= 1 || isPaused) return;
+    const timer = window.setTimeout(() => {
+      setActiveIndex((prev) => (prev + 1) % slides.length);
+    }, SLIDE_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [slides.length, isPaused, safeIndex]);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -20,32 +66,57 @@ export default function HomeHeroSection() {
 
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
 
+  function handlePrevSlide() {
+    if (slides.length <= 1) return;
+    setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length);
+  }
+
+  function handleNextSlide() {
+    if (slides.length <= 1) return;
+    setActiveIndex((prev) => (prev + 1) % slides.length);
+  }
+
   return (
     <div className="relative w-full">
       {/* Hero Banner Section */}
       <section
         ref={heroRef}
-        className="relative flex min-h-[380px] sm:min-h-[480px] lg:min-h-[780px] w-full flex-col justify-center overflow-visible"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        className="relative flex min-h-[380px] sm:min-h-[480px] lg:min-h-[780px] w-full flex-col justify-center overflow-visible bg-[#1B3A6B]"
       >
-        {/* Background Villa Image with Cinematic Settle & Gentle Scroll Parallax */}
-        <div className="absolute inset-0 z-0 overflow-hidden">
-          <motion.div
-            style={{ y: bgY }}
-            initial={{ scale: 1.07, opacity: 0.88 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 1.25, ease: LUXURY_EASE }}
-            className="absolute inset-0 will-change-transform"
-          >
-            <Image
-              src="/HomePage/hero/homeImage.jpg"
-              alt="Luxury Red Sea Architecture"
-              fill
-              priority
-              className={`object-cover object-center ${
-                isRtl ? "scale-x-[-1]" : ""
-              }`}
-            />
-          </motion.div>
+        {/* Background Image with Cinematic Settle & Gentle Scroll Parallax */}
+        <div className="absolute inset-0 z-0 overflow-hidden bg-[#1B3A6B]">
+          {activeSlide && activeImageSrc && (
+            <motion.div
+              style={{ y: bgY }}
+              initial={{ scale: 1.07, opacity: 0.88 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 1.25, ease: LUXURY_EASE }}
+              className="absolute inset-0 will-change-transform"
+            >
+              <AnimatePresence mode="sync">
+                <motion.div
+                  key={`hero-${activeSlide.id}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.85, ease: LUXURY_EASE }}
+                  className="absolute inset-0"
+                >
+                  <Image
+                    src={activeImageSrc}
+                    alt={activeSlide.title || "Blue Horizon"}
+                    fill
+                    priority
+                    className={`object-cover object-center ${
+                      isRtl ? "scale-x-[-1]" : ""
+                    }`}
+                  />
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
+          )}
 
           {/* Soft deep navy gradient overlay */}
           <div
@@ -61,7 +132,66 @@ export default function HomeHeroSection() {
             isRtl ? "items-end text-right" : "items-start text-left"
           }`}
         >
-          <HeroBannerContent />
+          {isLoading ? (
+            <div className="w-full max-w-2xl space-y-4 animate-pulse">
+              <div className="h-4 w-36 rounded-full bg-white/20" />
+              <div className="h-12 w-4/5 rounded-xl bg-white/15" />
+              <div className="h-12 w-3/5 rounded-xl bg-white/15" />
+              <div className="h-5 w-full max-w-lg rounded-lg bg-white/10" />
+            </div>
+          ) : activeSlide ? (
+            <HeroBannerContent
+              title={activeSlide.title}
+              description={activeSlide.description}
+            />
+          ) : null}
+
+          {/* Slideshow Controls — inline after content, only when 2+ slides */}
+          {slides.length > 1 && (
+            <div className="mt-6 flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handlePrevSlide}
+                aria-label="Previous hero slide"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#1B3A6B]/60 text-white backdrop-blur-xs transition-colors hover:bg-[#B8963E]"
+              >
+                {isRtl ? (
+                  <FiChevronRight className="h-4 w-4" />
+                ) : (
+                  <FiChevronLeft className="h-4 w-4" />
+                )}
+              </button>
+
+              <div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-[#1B3A6B]/55 px-3 py-1.5 backdrop-blur-xs">
+                {slides.map((slide, idx) => (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    aria-label={`Go to slide ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      idx === safeIndex
+                        ? "w-6 bg-[#D4A843]"
+                        : "w-2 bg-white/45 hover:bg-white/80"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleNextSlide}
+                aria-label="Next hero slide"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#1B3A6B]/60 text-white backdrop-blur-xs transition-colors hover:bg-[#B8963E]"
+              >
+                {isRtl ? (
+                  <FiChevronLeft className="h-4 w-4" />
+                ) : (
+                  <FiChevronRight className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Desktop Floating Search Filter Card */}

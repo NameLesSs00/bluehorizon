@@ -6,9 +6,21 @@ import { FiArrowRight } from "react-icons/fi";
 import { useTranslation } from "@/features/i18n/useTranslation";
 import { LUXURY_EASE } from "@/shared/utils/motionPresets";
 
-export default function HeroBannerContent() {
+interface HeroBannerContentProps {
+  title?: string;
+  description?: string;
+}
+
+export default function HeroBannerContent({
+  title,
+  description,
+}: HeroBannerContentProps) {
   const { t, locale, direction } = useTranslation();
   const isRtl = direction === "rtl";
+  const hasDynamicTitle = Boolean(title && title.trim().length > 0);
+  const hasDynamicDescription = Boolean(
+    description && description.trim().length > 0
+  );
 
   return (
     <div
@@ -41,21 +53,29 @@ export default function HeroBannerContent() {
 
       {/* Main Heading */}
       <motion.h1
+        key={hasDynamicTitle ? title : "default-heading"}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.72, delay: 0.1, ease: LUXURY_EASE }}
-        className={`mt-3 sm:mt-4 text-[28px] sm:text-5xl lg:text-[54px] font-bold leading-[1.1] sm:leading-[1.05] tracking-[-0.02em] text-white ${
+        className={`mt-3 sm:mt-4 whitespace-pre-line text-[28px] sm:text-5xl lg:text-[54px] font-bold leading-[1.1] sm:leading-[1.05] tracking-[-0.02em] text-white ${
           isRtl ? "text-right" : "text-left"
         }`}
         style={{ fontFamily: "var(--font-manrope)" }}
       >
-        {t("home.hero.headingLine1", "Find Your Place.")}
-        <br />
-        {t("home.hero.headingLine2", "Invest in Your Future.")}
+        {hasDynamicTitle ? (
+          title
+        ) : (
+          <>
+            {t("home.hero.headingLine1", "Find Your Place.")}
+            <br />
+            {t("home.hero.headingLine2", "Invest in Your Future.")}
+          </>
+        )}
       </motion.h1>
 
       {/* Subtitle */}
       <motion.p
+        key={hasDynamicDescription ? description : "default-subtitle"}
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.68, delay: 0.2, ease: LUXURY_EASE }}
@@ -64,10 +84,12 @@ export default function HeroBannerContent() {
         }`}
         style={{ fontFamily: "var(--font-inter)" }}
       >
-        {t(
-          "home.hero.subtitle",
-          "Discover exceptional properties, premium developments, and opportunities designed around your lifestyle."
-        )}
+        {hasDynamicDescription
+          ? description
+          : t(
+              "home.hero.subtitle",
+              "Discover exceptional properties, premium developments, and opportunities designed around your lifestyle."
+            )}
       </motion.p>
 
       {/* Action Buttons */}
