@@ -150,3 +150,21 @@ export async function deleteAdmin(id: string): Promise<ApiResponse<boolean>> {
   return response.data;
 }
 
+export async function promoteToSuperAdmin(
+  userId: string
+): Promise<ApiResponse<unknown> | void> {
+  const response = await apiClient.put<ApiResponse<unknown>>(
+    `/api/v1/users/${encodeURIComponent(userId)}/promote-to-super-admin`
+  );
+  return response.data;
+}
+
+export async function demoteToAdmin(
+  userId: string
+): Promise<ApiResponse<unknown> | void> {
+  const response = await apiClient.put<ApiResponse<unknown>>(
+    `/api/v1/users/${encodeURIComponent(userId)}/demote-to-admin`
+  );
+  return response.data;
+}
+

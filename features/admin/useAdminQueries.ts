@@ -6,9 +6,11 @@ import { toast } from "sonner";
 import {
   addAdmin,
   deleteAdmin,
+  demoteToAdmin,
   getAdmins,
   loginAdmin,
   logoutAdmin,
+  promoteToSuperAdmin,
   updateAdminPassword,
   updateAdminProfile,
 } from "@/clientApi/adminApi";
@@ -23,6 +25,23 @@ import { showApiErrorToast } from "@/shared/utils/errorHandler";
 import { isSuperAdminSession, useAdminAuthStore } from "./useAdminAuthStore";
 
 export const ADMINS_QUERY_KEY = ["admins"] as const;
+
+function assertRoleResponse(res: unknown, fallbackMessage: string) {
+  if (
+    res &&
+    typeof res === "object" &&
+    "success" in res &&
+    (res as { success?: boolean }).success === false
+  ) {
+    const r = res as { errors?: string[]; message?: string };
+    const msg =
+      Array.isArray(r.errors) && r.errors.length > 0
+        ? r.errors.join(" | ")
+        : r.message || fallbackMessage;
+    throw new Error(msg);
+  }
+  return res as { message?: string } | undefined;
+}
 
 export function useLoginMutation() {
   const router = useRouter();
@@ -54,9 +73,7 @@ export function useLoginMutation() {
         router.replace("/admin/contacts");
       }
     },
-    onError: (error) => {
-      showApiErrorToast(error);
-    },
+    onError: (error) => showApiErrorToast(error),
   });
 }
 
@@ -87,7 +104,11 @@ export function useAdminsQuery(params?: AdminsQueryParams) {
   const isSuperAdmin = isSuperAdminSession(currentUser, accessToken);
 
   return useQuery({
-    queryKey: [...ADMINS_QUERY_KEY, params?.PageNumber ?? 1, params?.PageSize ?? 10],
+    queryKey: [
+      ...ADMINS_QUERY_KEY,
+      params?.PageNumber ?? 1,
+      params?.PageSize ?? 10,
+    ],
     queryFn: () => getAdmins(params),
     enabled: Boolean(accessToken) && isSuperAdmin,
     staleTime: 0,
@@ -121,9 +142,7 @@ export function useAddAdminMutation(onSuccessCallback?: () => void) {
       });
       onSuccessCallback?.();
     },
-    onError: (error) => {
-      showApiErrorToast(error);
-    },
+    onError: (error) => showApiErrorToast(error),
   });
 }
 
@@ -169,9 +188,7 @@ export function useUpdateAdminProfileMutation(onSuccessCallback?: () => void) {
       });
       onSuccessCallback?.();
     },
-    onError: (error) => {
-      showApiErrorToast(error);
-    },
+    onError: (error) => showApiErrorToast(error),
   });
 }
 
@@ -192,9 +209,7 @@ export function useUpdatePasswordMutation(onSuccessCallback?: () => void) {
       toast.success(res.message || "Password updated successfully");
       onSuccessCallback?.();
     },
-    onError: (error) => {
-      showApiErrorToast(error);
-    },
+    onError: (error) => showApiErrorToast(error),
   });
 }
 
@@ -224,8 +239,54 @@ export function useDeleteAdminMutation() {
         type: "active",
       });
     },
-    onError: (error) => {
-      showApiErrorToast(error);
+    onError: (error) => showApiErrorToast(error),
+  });
+}
+
+export function usePromoteToSuperAdminMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (userId: string) =>
+      assertRoleResponse(
+        await promoteToSuperAdmin(userId),
+        "Failed to promote user to Super Admin"
+      ),
+    onSuccess: async (res) => {
+      toast.success(res?.message || "Administrator promoted to Super Admin");
+      await queryClient.invalidateQueries({
+        queryKey: ADMINS_QUERY_KEY,
+        refetchType: "all",
+      });
+      queryClient.refetchQueries({
+        queryKey: ADMINS_QUERY_KEY,
+        type: "active",
+      });
     },
+    onError: (error) => showApiErrorToast(error),
+  });
+}
+
+export function useDemoteToAdminMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (userId: string) =>
+      assertRoleResponse(
+        await demoteToAdmin(userId),
+        "Failed to demote Super Admin to Admin"
+      ),
+    onSuccess: async (res) => {
+      toast.success(res?.message || "Super Admin demoted to Admin");
+      await queryClient.invalidateQueries({
+        queryKey: ADMINS_QUERY_KEY,
+        refetchType: "all",
+      });
+      queryClient.refetchQueries({
+        queryKey: ADMINS_QUERY_KEY,
+        type: "active",
+      });
+    },
+    onError: (error) => showApiErrorToast(error),
   });
 }

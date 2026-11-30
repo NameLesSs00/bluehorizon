@@ -1,15 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import {
-  FiChevronLeft,
-  FiChevronRight,
-  FiTrash2,
-  FiUser,
-} from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiUser } from "react-icons/fi";
 import { AdminUserItem } from "@/models/admin";
-import { useAdminAuthStore } from "@/features/admin/useAdminAuthStore";
-import { useDeleteAdminMutation } from "@/features/admin/useAdminQueries";
+import {
+  isSuperAdminSession,
+  useAdminAuthStore,
+} from "@/features/admin/useAdminAuthStore";
+import AdminRowActions from "./AdminRowActions";
 
 interface AdminsTableProps {
   admins: AdminUserItem[];
@@ -45,14 +42,8 @@ export default function AdminsTable({
   onPageChange,
 }: AdminsTableProps) {
   const currentUser = useAdminAuthStore((state) => state.user);
-  const deleteAdminMutation = useDeleteAdminMutation();
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-
-  function handleConfirmDelete(id: string) {
-    deleteAdminMutation.mutate(id, {
-      onSettled: () => setConfirmDeleteId(null),
-    });
-  }
+  const accessToken = useAdminAuthStore((state) => state.accessToken);
+  const canManageRoles = isSuperAdminSession(currentUser, accessToken);
 
   if (isLoading) {
     return (
@@ -192,45 +183,12 @@ export default function AdminsTable({
                     </td>
 
                     <td className="px-6 py-5 text-right">
-                      {confirmDeleteId === admin.id ? (
-                        <div className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            disabled={deleteAdminMutation.isPending}
-                            onClick={() => handleConfirmDelete(admin.id)}
-                            className="rounded-lg bg-red-600 px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-                            style={{ fontFamily: "var(--font-inter)" }}
-                          >
-                            {deleteAdminMutation.isPending
-                              ? "Deleting..."
-                              : "Confirm"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="rounded-lg border border-[#D0D9EA] px-2.5 py-1.5 text-[12px] font-medium text-[#65706B] hover:bg-[#F0F3FA]"
-                            style={{ fontFamily: "var(--font-inter)" }}
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(admin.id)}
-                          disabled={Boolean(isCurrentUser)}
-                          title={
-                            isCurrentUser
-                              ? "Cannot delete your own active session"
-                              : "Delete administrator"
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-[12px] font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
-                          style={{ fontFamily: "var(--font-inter)" }}
-                        >
-                          <FiTrash2 className="h-3.5 w-3.5" />
-                          <span>Delete</span>
-                        </button>
-                      )}
+                      <AdminRowActions
+                        admin={admin}
+                        isCurrentUser={Boolean(isCurrentUser)}
+                        isAdminSuperAdmin={Boolean(isAdminSuperAdmin)}
+                        canManageRoles={canManageRoles}
+                      />
                     </td>
                   </tr>
                 );
