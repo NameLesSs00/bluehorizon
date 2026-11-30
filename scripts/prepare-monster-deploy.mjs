@@ -32,16 +32,28 @@ if (fs.existsSync(publicSrcDir)) {
   fs.cpSync(publicSrcDir, path.join(deployDir, "public"), { recursive: true });
 }
 
-// 4. Copy IIS-safe server.js (overwriting Next's default standalone server.js)
+// 4. Remove any stale Next.js runtime cache from the deploy bundle
+const deployCacheDir = path.join(deployDir, ".next", "cache");
+if (fs.existsSync(deployCacheDir)) {
+  fs.rmSync(deployCacheDir, { recursive: true, force: true });
+}
+
+// 5. Copy IIS-safe server.js (overwriting Next's default standalone server.js)
 fs.copyFileSync(
   path.join(rootDir, "server.js"),
   path.join(deployDir, "server.js")
 );
 
-// 5. Copy IIS web.config
-fs.copyFileSync(
+// 6. Copy IIS web.config with a fresh build timestamp comment so iisnode
+// (watchedFiles="web.config;*.js") automatically recycles the Node worker on upload
+const buildStamp = new Date().toISOString();
+const webConfigContent = fs.readFileSync(
   path.join(rootDir, "web.config"),
-  path.join(deployDir, "web.config")
+  "utf8"
 );
+const stampedWebConfig = `${webConfigContent.trimEnd()}\n<!-- build: ${buildStamp} -->\n`;
+fs.writeFileSync(path.join(deployDir, "web.config"), stampedWebConfig, "utf8");
 
-console.log("MonsterASP.NET production bundle prepared in ./deploy");
+console.log(
+  `MonsterASP.NET production bundle prepared in ./deploy (build: ${buildStamp})`
+);
