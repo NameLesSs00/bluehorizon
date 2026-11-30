@@ -122,10 +122,9 @@ export async function updateAdminProfile(
   input: UpdateAdminProfileInput
 ): Promise<ApiResponse<UpdateAdminRequestDto>> {
   const payload: UpdateAdminRequestDto = {
-    firstName: input.firstName,
-    lastName: input.lastName,
-    email: input.email,
-    phoneNumber: input.phoneNumber?.trim() || "00000000000",
+    firstName: input.firstName.trim(),
+    lastName: input.lastName.trim(),
+    email: input.email.trim(),
   };
   const response = await apiClient.put<ApiResponse<UpdateAdminRequestDto>>(
     "/api/Admins/update",

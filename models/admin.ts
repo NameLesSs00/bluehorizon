@@ -63,14 +63,12 @@ export interface UpdateAdminProfileInput {
   firstName: string;
   lastName: string;
   email: string;
-  phoneNumber?: string;
 }
 
 export interface UpdateAdminRequestDto {
   firstName: string;
   lastName: string;
   email: string;
-  phoneNumber: string;
 }
 
 export interface UpdatePasswordRequestDto {

@@ -46,7 +46,6 @@ export default function EditProfileModal({
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       email: email.trim(),
-      phoneNumber: "00000000000",
     });
   }
 
