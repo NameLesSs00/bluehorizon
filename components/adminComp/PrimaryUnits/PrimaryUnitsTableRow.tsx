@@ -54,7 +54,7 @@ export default function PrimaryUnitsTableRow({
     const amount = matched ? matched.price : unit.prices?.[0]?.price || 0;
     const curr = matched ? matched.currency : activeCurrency;
 
-    return `${curr} ${amount.toLocaleString()}`;
+    return `${curr} ${amount.toLocaleString("en-US")}`;
   }
 
   const primaryImage =

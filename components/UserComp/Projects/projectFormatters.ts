@@ -32,11 +32,11 @@ export function formatApiProject(
     if (activePrice.minimumPrice) {
       priceFormatted = `${t("home.featuredProjects.startingFrom", "Starting from")} ${symbol}${Number(
         activePrice.minimumPrice
-      ).toLocaleString()}`;
+      ).toLocaleString("en-US")}`;
     } else if (activePrice.maximumPrice) {
       priceFormatted = `${t("home.featuredProjects.upTo", "Up to")} ${symbol}${Number(
         activePrice.maximumPrice
-      ).toLocaleString()}`;
+      ).toLocaleString("en-US")}`;
     }
   }
 

@@ -27,8 +27,8 @@ function formatPriceRange(project: ProjectItem, currencyCode: string): string {
   const price = project.prices?.find((p) => p.currency.toUpperCase() === currencyCode.toUpperCase());
   if (!price || (!price.minimumPrice && !price.maximumPrice)) return "Price on request";
   const symbol = currencyCode === "USD" ? "$" : currencyCode === "EUR" ? "€" : currencyCode === "GBP" ? "£" : "EGP ";
-  const minFormatted = price.minimumPrice ? Number(price.minimumPrice).toLocaleString() : "0";
-  const maxFormatted = price.maximumPrice ? Number(price.maximumPrice).toLocaleString() : "";
+  const minFormatted = price.minimumPrice ? Number(price.minimumPrice).toLocaleString("en-US") : "0";
+  const maxFormatted = price.maximumPrice ? Number(price.maximumPrice).toLocaleString("en-US") : "";
   return maxFormatted ? `${symbol}${minFormatted} - ${symbol}${maxFormatted}` : `From ${symbol}${minFormatted}`;
 }
 
@@ -146,7 +146,7 @@ export default function ProjectsTable({
                               <span
                                 title={
                                   proj.startDateHotOffer && proj.endDateHotOffer
-                                    ? `${new Date(proj.startDateHotOffer).toLocaleDateString()} - ${new Date(proj.endDateHotOffer).toLocaleDateString()}`
+                                    ? `${new Date(proj.startDateHotOffer).toLocaleDateString("en-US")} - ${new Date(proj.endDateHotOffer).toLocaleDateString("en-US")}`
                                     : "Hot Offer"
                                 }
                                 className="rounded-md bg-[#B8963E]/15 px-2 py-0.5 text-[10px] font-bold text-[#8E6F24]"

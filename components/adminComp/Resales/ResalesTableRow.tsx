@@ -50,7 +50,7 @@ export default function ResalesTableRow({
     const amount = matched ? matched.price : resale.prices?.[0]?.price || 0;
     const curr = matched ? matched.currency : activeCurrency;
 
-    return `${curr} ${amount.toLocaleString()}`;
+    return `${curr} ${amount.toLocaleString("en-US")}`;
   }
 
   const primaryImageUrl = resale.imageUrls?.[0];

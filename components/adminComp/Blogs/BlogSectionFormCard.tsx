@@ -91,7 +91,7 @@ export default function BlogSectionFormCard({
             dir="rtl"
             value={section.tittle.ar}
             onChange={(e) => onChange(index, "tittle", "ar", e.target.value)}
-            placeholder="مثال: ١. حدد ميزانيتك"
+            placeholder="مثال: 1. حدد ميزانيتك"
             className="mt-1.5 w-full rounded-xl border border-[#D0D9EA] bg-white px-3.5 py-2 text-[13px] text-[#202326] focus:border-[#1B3A6B] focus:outline-none"
           />
         </div>

@@ -63,11 +63,11 @@ export default function HotOffersSection() {
       if (activePrice.minimumPrice) {
         priceText = `${t("home.featuredProjects.startingFrom", "Starting from")} ${symbol}${Number(
           activePrice.minimumPrice
-        ).toLocaleString()}`;
+        ).toLocaleString("en-US")}`;
       } else if (activePrice.maximumPrice) {
         priceText = `${t("home.featuredProjects.upTo", "Up to")} ${symbol}${Number(
           activePrice.maximumPrice
-        ).toLocaleString()}`;
+        ).toLocaleString("en-US")}`;
       }
     }
 

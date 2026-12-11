@@ -57,7 +57,7 @@ export default function StandaloneUnitCard({ unit }: StandaloneUnitCardProps) {
 
   const formattedPrice =
     typeof unit.price === "number" && unit.price > 0
-      ? `${currencySymbol}${unit.price.toLocaleString()}`
+      ? `${currencySymbol}${unit.price.toLocaleString("en-US")}`
       : t("standaloneList.card.priceOnRequest", "Price on request");
 
   const descriptionText =

@@ -28,7 +28,7 @@ export default function RentalSpecsBar({ unit }: RentalSpecsBarProps) {
   if (primaryPrice) {
     specs.push({
       label: t("rent.details.specs.price"),
-      value: `${primaryPrice.currency.toUpperCase()} ${Number(primaryPrice.price).toLocaleString()}`,
+      value: `${primaryPrice.currency.toUpperCase()} ${Number(primaryPrice.price).toLocaleString("en-US")}`,
     });
   }
 

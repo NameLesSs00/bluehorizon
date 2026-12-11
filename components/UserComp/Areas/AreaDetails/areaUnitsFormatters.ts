@@ -12,7 +12,7 @@ export function formatPrimaryUnit(
   const primPrice = u.prices?.[0];
   const priceText =
     primPrice && primPrice.price > 0
-      ? `${primPrice.currency} ${primPrice.price.toLocaleString()}`
+      ? `${primPrice.currency} ${primPrice.price.toLocaleString("en-US")}`
       : "Price on request";
   const primaryImg = u.images?.find((img) => img.isPrimary) || u.images?.[0];
 
@@ -40,7 +40,7 @@ export function formatResaleUnit(
   const primPrice = u.prices?.[0];
   const priceText =
     primPrice && primPrice.price > 0
-      ? `${primPrice.currency} ${primPrice.price.toLocaleString()}`
+      ? `${primPrice.currency} ${primPrice.price.toLocaleString("en-US")}`
       : "Price on request";
   const rawImg = u.imageUrls?.[0];
 

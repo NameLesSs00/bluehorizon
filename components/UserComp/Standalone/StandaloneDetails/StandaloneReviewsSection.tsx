@@ -156,7 +156,7 @@ export default function StandaloneReviewsSection({
                     {rev.createdAt
                       ? `${t("standaloneDetail.reviews.inspectedOn", "Inspected on")} ${new Date(
                           rev.createdAt
-                        ).toLocaleDateString()}`
+                        ).toLocaleDateString("en-US")}`
                       : t(
                           "standaloneDetail.reviews.verifiedVisitor",
                           "Verified Visitor"

@@ -70,7 +70,7 @@ export default function RentalUnitCard({ unit }: RentalUnitCardProps) {
     ) || unit.prices?.[0];
 
   const priceText = primaryPrice
-    ? `${primaryPrice.currency.toUpperCase()} ${Number(primaryPrice.price).toLocaleString()}`
+    ? `${primaryPrice.currency.toUpperCase()} ${Number(primaryPrice.price).toLocaleString("en-US")}`
     : t("home.featuredProjects.priceOnRequest", "Price on request");
 
   const bedroomsLabel =

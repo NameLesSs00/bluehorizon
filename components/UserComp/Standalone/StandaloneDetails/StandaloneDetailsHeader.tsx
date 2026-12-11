@@ -24,7 +24,7 @@ export default function StandaloneDetailsHeader({ unit }: StandaloneDetailsHeade
 
   const formattedPrice =
     typeof unit.price === "number" && unit.price > 0
-      ? `${currencySymbol}${unit.price.toLocaleString()}`
+      ? `${currencySymbol}${unit.price.toLocaleString("en-US")}`
       : t("standaloneDetail.header.priceOnRequest", "Price on request");
 
   const locationParts: string[] = [];

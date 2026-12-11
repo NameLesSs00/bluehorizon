@@ -90,7 +90,7 @@ export default function UnitDetailsPage({
       p.prices?.find((pr) => pr.currency === "USD")?.price || p.prices?.[0]?.price;
     const priceFormatted =
       typeof priceUSD === "number" && priceUSD > 0
-        ? `$ ${priceUSD.toLocaleString()}`
+        ? `$ ${priceUSD.toLocaleString("en-US")}`
         : "Price on request";
 
     const catName =
@@ -133,7 +133,7 @@ export default function UnitDetailsPage({
       r.prices?.find((pr) => pr.currency === "USD")?.price || r.prices?.[0]?.price;
     const priceFormatted =
       typeof priceUSD === "number" && priceUSD > 0
-        ? `$ ${priceUSD.toLocaleString()}`
+        ? `$ ${priceUSD.toLocaleString("en-US")}`
         : "Price on request";
 
     const catName =

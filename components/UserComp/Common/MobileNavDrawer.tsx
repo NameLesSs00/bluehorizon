@@ -115,11 +115,11 @@ export default function MobileNavDrawer({
             aria-label="Mobile Navigation Menu"
           >
             {/* Drawer Header */}
-            <div className="flex h-18 sm:h-20 items-center justify-between border-b border-[#D9E2EE] px-5 sm:px-8">
+            <div className="relative flex h-18 sm:h-20 items-center justify-between border-b border-[#D9E2EE] px-5 sm:px-8">
               <Link
                 href={localizedHref("/")}
                 onClick={onClose}
-                className="relative block h-12 w-44 sm:h-14 sm:w-52 shrink-0"
+                className="absolute start-2 sm:start-4 block h-12 w-44 sm:h-14 sm:w-52 shrink-0"
               >
                 <Image
                   src="/logo.svg"
@@ -128,7 +128,7 @@ export default function MobileNavDrawer({
                   style={{
                     filter: "drop-shadow(0 3px 6px rgba(27, 58, 107, 0.24))",
                   }}
-                  className="object-contain object-left"
+                  className="object-contain object-center"
                 />
               </Link>
 
@@ -136,7 +136,7 @@ export default function MobileNavDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Close menu"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D9E2EE] text-[#202326] transition-colors hover:bg-[#F0F3FA]"
+                className="absolute end-5 sm:end-8 flex h-10 w-10 items-center justify-center rounded-full border border-[#D9E2EE] text-[#202326] transition-colors hover:bg-[#F0F3FA]"
               >
                 <FiX className="h-5 w-5" />
               </button>

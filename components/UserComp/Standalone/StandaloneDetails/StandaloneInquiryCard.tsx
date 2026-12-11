@@ -43,7 +43,7 @@ export default function StandaloneInquiryCard({
 
   const formattedPrice =
     typeof unit.price === "number" && unit.price > 0
-      ? `${currencySymbol}${unit.price.toLocaleString()}`
+      ? `${currencySymbol}${unit.price.toLocaleString("en-US")}`
       : t("standaloneDetail.inquiry.priceOnRequest", "Price on request");
 
   const handleSubmit = async (e: React.FormEvent) => {

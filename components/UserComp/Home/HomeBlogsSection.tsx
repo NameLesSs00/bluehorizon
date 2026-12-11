@@ -38,7 +38,7 @@ export default function HomeBlogsSection() {
       try {
         formattedDate = new Date(rawDate).toLocaleDateString(
           locale === "ar"
-            ? "ar-EG"
+            ? "en-US"
             : locale === "de"
             ? "de-DE"
             : locale === "ru"

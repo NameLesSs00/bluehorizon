@@ -41,7 +41,7 @@ export function formatHotOfferEndDate(
 
   const localeTag =
     locale === "ar"
-      ? "ar-EG"
+      ? "en-US"
       : locale === "de"
       ? "de-DE"
       : locale === "ru"

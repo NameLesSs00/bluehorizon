@@ -64,7 +64,7 @@ export default function UnitSimilarUnits({
           u.prices?.[0]?.price;
         const priceFormatted =
           typeof priceUsd === "number" && priceUsd > 0
-            ? `$ ${priceUsd.toLocaleString()}`
+            ? `$ ${priceUsd.toLocaleString("en-US")}`
             : "Price on request";
 
         const catName =
@@ -102,7 +102,7 @@ export default function UnitSimilarUnits({
           r.prices?.[0]?.price;
         const priceFormatted =
           typeof priceUsd === "number" && priceUsd > 0
-            ? `$ ${priceUsd.toLocaleString()}`
+            ? `$ ${priceUsd.toLocaleString("en-US")}`
             : "Price on request";
 
         const catName =

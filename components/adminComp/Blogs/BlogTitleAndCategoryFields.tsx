@@ -195,7 +195,7 @@ export default function BlogTitleAndCategoryFields({
             dir="rtl"
             value={title.ar}
             onChange={(e) => setTitle({ ...title, ar: e.target.value })}
-            placeholder="مثال: أهم ٥ نصائح لشراء عقارك الأول"
+            placeholder="مثال: أهم 5 نصائح لشراء عقارك الأول"
             className="mt-1.5 w-full rounded-xl border border-[#D0D9EA] bg-white px-3.5 py-2 text-[13px] text-[#202326] focus:border-[#1B3A6B] focus:outline-none"
           />
         </div>

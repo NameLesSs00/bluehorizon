@@ -45,9 +45,9 @@ export default function ProjectPaymentPlansSection({
   const apiPlans: PaymentPlanDisplayItem[] = (plansData?.items || []).map(
     (item, idx) => {
       const downPaymentVal = item.downPayment?.usd
-        ? `$ ${item.downPayment.usd.toLocaleString()}`
+        ? `$ ${item.downPayment.usd.toLocaleString("en-US")}`
         : item.downPayment?.egp
-        ? `EGP ${item.downPayment.egp.toLocaleString()}`
+        ? `EGP ${item.downPayment.egp.toLocaleString("en-US")}`
         : "—";
 
       let installmentText = t("projects.details.flexible");

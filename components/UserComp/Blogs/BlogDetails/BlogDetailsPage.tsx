@@ -57,7 +57,7 @@ export default function BlogDetailsPage({ name }: BlogDetailsPageProps) {
     .map((item) => {
       const localeFormat =
         locale === "ar"
-          ? "ar-EG"
+          ? "en-US"
           : locale === "de"
           ? "de-DE"
           : locale === "ru"
@@ -134,7 +134,7 @@ export default function BlogDetailsPage({ name }: BlogDetailsPageProps) {
 
   const localeFormat =
     locale === "ar"
-      ? "ar-EG"
+      ? "en-US"
       : locale === "de"
       ? "de-DE"
       : locale === "ru"

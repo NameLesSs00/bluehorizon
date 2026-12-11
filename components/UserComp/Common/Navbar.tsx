@@ -104,10 +104,15 @@ export default function Navbar() {
         animate="visible"
         className="sticky top-0 z-40 w-full border-b border-[#D9E2EE]/80 bg-white/95 backdrop-blur-md shadow-2xs transition-shadow"
       >
-        <div className="mx-auto flex h-18 sm:h-20 xl:h-24 w-full max-w-[1440px] items-center justify-between gap-4 xl:gap-6 px-4 sm:px-6 xl:px-8">
+        <div className="relative mx-auto flex h-18 sm:h-20 xl:h-24 w-full max-w-[1440px] items-center justify-between gap-4 xl:gap-6 px-4 sm:px-6 xl:px-8">
 
           {/* Logo */}
-          <motion.div variants={logoVariants} initial="hidden" animate="visible" className="shrink-0">
+          <motion.div
+            variants={logoVariants}
+            initial="hidden"
+            animate="visible"
+            className="shrink-0 absolute start-2 sm:start-4 xl:relative xl:start-auto"
+          >
             <Link
               href={localizedHref("/")}
               className="relative block h-14 w-44 sm:h-16 sm:w-52 xl:h-20 xl:w-56 2xl:w-64 shrink-0"
@@ -120,7 +125,7 @@ export default function Navbar() {
                 style={{
                   filter: "drop-shadow(0 3px 6px rgba(27, 58, 107, 0.24))",
                 }}
-                className="object-contain object-left transition-transform duration-300 hover:scale-[1.02]"
+                className="object-contain object-center transition-transform duration-300 hover:scale-[1.02]"
               />
             </Link>
           </motion.div>
@@ -163,7 +168,7 @@ export default function Navbar() {
 
           {/* Right Actions */}
           <motion.div
-            className="flex shrink-0 items-center gap-2 sm:gap-3"
+            className="flex shrink-0 items-center gap-2 sm:gap-3 absolute end-2 sm:end-4 xl:relative xl:end-auto"
             variants={actionsVariants}
             initial="hidden"
             animate="visible"

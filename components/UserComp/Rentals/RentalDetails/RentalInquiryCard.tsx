@@ -29,7 +29,7 @@ export default function RentalInquiryCard({ unit }: RentalInquiryCardProps) {
     unit.prices?.[0];
 
   const priceFormatted = primaryPrice
-    ? `${primaryPrice.currency.toUpperCase()} ${Number(primaryPrice.price).toLocaleString()}`
+    ? `${primaryPrice.currency.toUpperCase()} ${Number(primaryPrice.price).toLocaleString("en-US")}`
     : t("rent.details.priceUponInquiry");
 
   const handleSubmit = async (e: React.FormEvent) => {

@@ -95,7 +95,7 @@ export default function PaymentPlanItemCard({
                   Down Payment
                 </span>
                 <span className="mt-0.5 block font-semibold text-[#202326]">
-                  ${downPaymentUSD.toLocaleString()} USD
+                  ${downPaymentUSD.toLocaleString("en-US")} USD
                 </span>
               </div>
 

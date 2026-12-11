@@ -38,7 +38,7 @@ export default function BlogsPage() {
       const assignedCategory = item.blogType?.trim() || "";
       const localeFormat =
         locale === "ar"
-          ? "ar-EG"
+          ? "en-US"
           : locale === "de"
           ? "de-DE"
           : locale === "ru"

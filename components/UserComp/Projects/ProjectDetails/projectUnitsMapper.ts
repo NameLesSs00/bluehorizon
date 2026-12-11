@@ -41,7 +41,7 @@ export function mapPrimaryUnits(
               : targetPrice.currency.toUpperCase() === "USD"
               ? "$ "
               : `${targetPrice.currency} `
-          }${priceVal.toLocaleString()}`
+          }${priceVal.toLocaleString("en-US")}`
         : t.priceOnRequest;
 
     const catName =
@@ -110,7 +110,7 @@ export function mapResaleUnits(
               : targetPrice.currency.toUpperCase() === "USD"
               ? "$ "
               : `${targetPrice.currency} `
-          }${priceVal.toLocaleString()}`
+          }${priceVal.toLocaleString("en-US")}`
         : t.priceOnRequest;
 
     const catName =

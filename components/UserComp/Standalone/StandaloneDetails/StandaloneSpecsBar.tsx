@@ -30,7 +30,7 @@ export default function StandaloneSpecsBar({ unit }: StandaloneSpecsBarProps) {
   if (typeof unit.price === "number" && unit.price > 0) {
     specs.push({
       label: t("standaloneDetail.specs.totalPrice", "TOTAL PRICE"),
-      value: `${currencySymbol}${unit.price.toLocaleString()}`,
+      value: `${currencySymbol}${unit.price.toLocaleString("en-US")}`,
     });
   }
 

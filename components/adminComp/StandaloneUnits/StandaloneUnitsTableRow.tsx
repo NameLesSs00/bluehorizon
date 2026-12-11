@@ -119,7 +119,7 @@ export default function StandaloneUnitsTableRow({
       <td className="px-6 py-4">
         <p className="text-[14px] font-bold text-[#1B3A6B]">
           {currencySymbol}
-          {displayPrice.toLocaleString()}
+          {displayPrice.toLocaleString("en-US")}
         </p>
         <span className="text-[11px] text-[#65706B]">
           {unit.prices?.length || 1} currency rates

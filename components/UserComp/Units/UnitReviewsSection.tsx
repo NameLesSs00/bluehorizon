@@ -77,7 +77,7 @@ export default function UnitReviewsSection({
                       className="block text-[11px] text-[#8A9590]"
                       style={{ fontFamily: "var(--font-inter)" }}
                     >
-                      {new Date(rev.createdAt).toLocaleDateString()}
+                      {new Date(rev.createdAt).toLocaleDateString("en-US")}
                     </span>
                   )}
                 </div>
