@@ -59,12 +59,12 @@
       "exploreProperties": "Explore Properties",
       "discoverProjects": "Discover Our Projects",
       "filters": {
-      "servicesLabel": "Services & Amenities",
-      "amenitiesLabel": "Amenities & Services",
-      "clear": "Clear",
-      "showLess": "Show less"
-    },
-    "search": {
+        "servicesLabel": "Services & Amenities",
+        "amenitiesLabel": "Amenities & Services",
+        "clear": "Clear",
+        "showLess": "Show less"
+      },
+      "search": {
         "tabBuy": "Buy",
         "tabRent": "Rent",
         "tabStandalone": "Second Hand",
@@ -1013,6 +1013,143 @@
       "contactButton": "Contact Support",
       "whatsapp": "WhatsApp Chat",
       "call": "Call"
+    }
+  },
+  "landing": {
+    "nav": {
+      "featured": "Featured",
+      "catalogue": "Catalogue",
+      "about": "About",
+      "reviews": "Reviews"
+    },
+    "common": {
+      "whatsapp": "WhatsApp",
+      "chatWhatsapp": "Chat on WhatsApp",
+      "nameLabel": "Your Name *",
+      "namePlaceholder": "Full name",
+      "phoneLabel": "Phone / WhatsApp *",
+      "budgetLabel": "Purchase Budget (Optional)",
+      "selectBudget": "Select budget range",
+      "timeframeLabel": "Expected Purchase Timeframe",
+      "selectTimeframe": "Select timeframe",
+      "namePhoneRequired": "Please enter your name and phone / WhatsApp number.",
+      "submitting": "Sending...",
+      "thankYouTitle": "Thank you! Request received.",
+      "thankYouDesc": "An advisor will reach out shortly with tailored options.",
+      "sendAnother": "Send another enquiry",
+      "back": "Back"
+    },
+    "budgets": {
+      "under75": "Under ,000",
+      "mid": ",000 - ,000",
+      "high": ",000 - ,000",
+      "premium": ",000+",
+      "luxury": ",000+"
+    },
+    "timeframes": {
+      "immediate": "Immediately (1-3 months)",
+      "months3to6": "Within 3-6 months",
+      "months6to12": "Within 6-12 months",
+      "exploring": "Exploring options"
+    },
+    "hero": {
+      "eyebrow": "HURGHADA & RED SEA REAL ESTATE",
+      "heading": "Own a Verified Red Sea Property With Flexible Payment Plans",
+      "subtitle": "Standard, mid-range, and beachfront luxury developments in Hurghada - curated around your budget and investment goals.",
+      "offer1": "Direct developer prices & verified compounds",
+      "offer2": "0% interest installments up to 6 years",
+      "offer3": "Full legal due diligence & remote buying",
+      "ctaFeatured": "Explore Featured Offers",
+      "ctaWhatsapp": "Message Us on WhatsApp"
+    },
+    "heroForm": {
+      "eyebrow": "FREE CONSULTATION",
+      "title": "Get Personalized Property Options",
+      "subtitle": "Leave your contact details to receive prices, floor plans, and payment terms.",
+      "submit": "Get Free Property Selection"
+    },
+    "featured": {
+      "eyebrow": "CURATED DEVELOPMENTS",
+      "heading": "Featured Properties Across Every Budget",
+      "subtitle": "Compare standard, mid-range, and premium Hurghada compounds with transparent starting prices and installment plans.",
+      "tabs": {
+        "all": "All Segments"
+      },
+      "tiers": {
+        "standard": "Standard",
+        "mid": "Mid-Range",
+        "premium": "Premium"
+      },
+      "priceOnRequest": "Price on request",
+      "from": "From",
+      "paymentPlanBadge": "Flexible Installments",
+      "fullyFurnished": "Fully furnished units",
+      "semiFurnished": "Semi-furnished finishing",
+      "delivery": "Delivery",
+      "installmentHighlight": "0% interest installment plan",
+      "verifiedTitle": "Verified developer contract",
+      "enquireBtn": "Get Payment Plan & Details",
+      "viewFullProject": "View full project page"
+    },
+    "modal": {
+      "eyebrow": "PROJECT ENQUIRY",
+      "subtitle": "Receive the latest unit availability, floor plans, and installment schedule.",
+      "submit": "Request Payment Plan"
+    },
+    "catalogue": {
+      "eyebrow": "FULL PROPERTY CATALOGUE",
+      "heading": "Looking for more properties?",
+      "subtitle": "Leave your contact details or message us on WhatsApp to receive our full property catalogue with updated prices, availability, and payment plans.",
+      "whatsappCta": "Get Catalogue on WhatsApp",
+      "formTitle": "Receive the Full Catalogue",
+      "submit": "Send Me the Catalogue",
+      "sentTitle": "Catalogue request received!",
+      "sentDesc": "Our team will share the full PDF catalogue with you shortly."
+    },
+    "quiz": {
+      "eyebrow": "QUICK PROPERTY MATCH",
+      "heading": "Find Properties That Match Your Budget & Timeline",
+      "stepLabel": "Step {step} of 3",
+      "q1": "1. What is your preferred purchase budget?",
+      "q2": "2. When are you planning to purchase?",
+      "q3": "3. Where should we send your matching property options?",
+      "submit": "Get Matching Units",
+      "doneTitle": "Your Matched Selection Is On Its Way",
+      "doneDesc": "Our advisor will send curated units matching your budget and timeframe.",
+      "whatsappNow": "Send Selection on WhatsApp Now",
+      "restart": "Start Again"
+    },
+    "about": {
+      "eyebrow": "ABOUT BLUE HORIZON",
+      "heading": "Your Trusted Real Estate Partner in Hurghada",
+      "description": "Blue Horizon specializes in verified coastal compounds, investment apartments, and holiday homes across Hurghada, Sahl Hasheesh, El Gouna, and Magawish. We guide local and international buyers from shortlist to handover with complete transparency.",
+      "metric1": "Verified Hurghada Developments",
+      "metric2": "Buyer Commission on Primary Units",
+      "metric3": "Advisory Languages (EN, AR, DE, RU)",
+      "adv1Title": "Legal Due Diligence",
+      "adv1Desc": "Full verification of green contracts, developer licenses, and unit title deeds before you pay.",
+      "adv2Title": "Direct Developer Pricing",
+      "adv2Desc": "Official developer price lists, launch discounts, and flexible installment schedules.",
+      "adv3Title": "Remote Buying Support",
+      "adv3Desc": "Live video viewings, digital reservation, and power-of-attorney coordination from abroad.",
+      "adv4Title": "Transparent Comparison",
+      "adv4Desc": "Side-by-side comparison of maintenance fees, delivery dates, and rental yield potential.",
+      "adv5Title": "Furnishing & Rental Care",
+      "adv5Desc": "End-to-end handover inspection, interior furnishing, and short/long-term rental management.",
+      "adv6Title": "Dedicated After-Sales",
+      "adv6Desc": "Continued assistance with utilities, residency guidance, and future resale support."
+    },
+    "reviews": {
+      "eyebrow": "CLIENT TESTIMONIALS",
+      "heading": "Trusted by Homeowners & Investors",
+      "subtitle": "Real stories from buyers who purchased coastal apartments and villas in Hurghada with Blue Horizon.",
+      "watchVideo": "Video"
+    },
+    "bottomCta": {
+      "eyebrow": "READY TO INVEST?",
+      "heading": "Speak Directly With Our Hurghada Sales Team",
+      "subtitle": "Request a callback or message us directly on WhatsApp for up-to-date availability and floor plans.",
+      "submit": "Request Callback"
     }
   }
 }

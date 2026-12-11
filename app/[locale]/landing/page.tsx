@@ -1,26 +1,33 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getHeroesServer } from "@/clientApi/heroesServerApi";
 import LandingPage from "@/components/UserComp/Landing/LandingPage";
 import { buildPageMetadata } from "@/shared/utils/seoMetadata";
-import { getHeroesServer } from "@/clientApi/heroesServerApi";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { locale } = await params;
+
+  if (locale !== "en" && locale !== "ar") {
+    return {};
+  }
 
   const copy =
     locale === "ar"
       ? {
-          title: "بلو هورايزون | عقارات فاخرة وفرص استثمارية في الغردقة",
+          title: "بلو هورايزون | عقارات الغردقة وخطط سداد مرنة",
           description:
-            "اكتشف المشروعات والعقارات الفاخرة في الغردقة والبحر الأحمر، وتواصل مع مستشار عقاري للحصول على عرض مناسب.",
+            "اكتشف أفضل المشاريع السكنية والمنتجعات في الغردقة والبحر الأحمر بأسعار المطور وخطط تقسيط مرنة.",
         }
       : {
-          title: "Blue Horizon | Premium Homes & Investment Opportunities",
+          title: "Blue Horizon | Hurghada Properties & Flexible Payment Plans",
           description:
-            "Discover luxury properties and investment opportunities in Hurghada and the Red Sea with Blue Horizon Real Estate.",
+            "Explore verified Standard, Mid-Range, and Premium developments in Hurghada with flexible installments and direct developer pricing.",
         };
 
   return buildPageMetadata({
@@ -33,7 +40,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function Page({ params }: PageProps) {
   const { locale } = await params;
+
+  if (locale !== "en" && locale !== "ar") {
+    notFound();
+  }
+
   const initialHeroes = await getHeroesServer(locale);
 
-  return <LandingPage locale={locale} initialHeroes={initialHeroes} />;
+  return <LandingPage initialHeroes={initialHeroes} />;
 }

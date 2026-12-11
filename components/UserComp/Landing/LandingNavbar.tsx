@@ -1,54 +1,106 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FiGlobe } from "react-icons/fi";
-import type { SupportedLocale } from "@/features/i18n/i18nConfig";
-import { LandingCopy } from "./landingCopy";
+import { FiMenu, FiX } from "react-icons/fi";
+import LanguageDropdown from "@/components/UserComp/Common/LanguageDropdown";
+import TrackedWhatsAppButton from "@/components/UserComp/Common/TrackedWhatsAppButton";
+import { useTranslation } from "@/features/i18n/useTranslation";
 
-interface LandingNavbarProps {
-  locale: string;
-  copy: LandingCopy;
-}
+export default function LandingNavbar() {
+  const { t, locale, direction } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
 
-export default function LandingNavbar({ locale, copy }: LandingNavbarProps) {
-  const nextLocale: SupportedLocale =
-    locale === "en" ? "ar" : locale === "ar" ? "en" : "en";
+  const navItems = [
+    { href: "#featured", label: t("landing.nav.featured", "Featured") },
+    { href: "#catalogue", label: t("landing.nav.catalogue", "Catalogue") },
+    { href: "#about", label: t("landing.nav.about", "About") },
+    { href: "#reviews", label: t("landing.nav.reviews", "Reviews") },
+  ];
+
+  const whatsappMessage =
+    locale === "ar"
+      ? "مرحباً، أرغب في معرفة المزيد عن عروض عقارات الغردقة المتاحة."
+      : "Hello, I would like to learn more about your current Hurghada property offers.";
+
   return (
-    <header className="fixed left-0 right-0 top-0 z-40 border-b border-white/10 bg-[#102A50]/75 backdrop-blur-md">
-      <div className="relative mx-auto flex h-18 w-full max-w-[1380px] items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-8">
-        <Link
-          href={`/${locale}`}
-          aria-label="Blue Horizon home"
-          className="absolute start-2 sm:start-4 lg:start-8 relative h-12 w-40 sm:h-14 sm:w-48"
-        >
-          <Image
-            src="/logo-white.png"
-            alt="Blue Horizon"
-            fill
-            priority
-            className="object-contain object-center"
-          />
+    <header
+      dir={direction}
+      className="sticky top-0 z-40 w-full border-b border-[#E2E8F3] bg-white/95 backdrop-blur-md"
+    >
+      <div className="mx-auto flex h-[72px] max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link href={`/${locale}`} className="flex shrink-0 items-center">
+          <div className="relative h-11 w-36 sm:h-12 sm:w-40">
+            <Image
+              src="/logo.svg"
+              alt="Blue Horizon"
+              fill
+              priority
+              className="object-contain"
+            />
+          </div>
         </Link>
 
-        <div
-          className="absolute end-2 sm:end-4 lg:end-8 flex items-center gap-2"
-        >
-          <Link
-            href={`/${nextLocale}/landing`}
-            className="flex h-10 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+        <nav className="hidden items-center gap-7 lg:flex">
+          {navItems.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="text-[14px] font-medium text-[#202326] transition-colors hover:text-[#2B5FA6]"
+              style={{ fontFamily: "var(--font-inter)" }}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <LanguageDropdown allowedLocales={["en", "ar"]} />
+
+          <div className="hidden sm:block">
+            <TrackedWhatsAppButton
+              placement="landing_navbar"
+              label={t("landing.common.whatsapp", "WhatsApp")}
+              prefilledMessage={whatsappMessage}
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-[#25D366] px-4 text-[13px] font-semibold text-white transition-all hover:bg-[#20BA5A]"
+              iconClassName="h-4 w-4 shrink-0"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label="Toggle menu"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D0D9EA] text-[#1B3A6B] lg:hidden"
           >
-            <FiGlobe className="h-4 w-4" />
-            <span>{nextLocale === "ar" ? "العربية" : "English"}</span>
-          </Link>
-          <Link
-            href={`/${locale}/contact`}
-            className="hidden h-10 items-center rounded-full bg-[#B8963E] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#D4A843] sm:flex"
-          >
-            {copy.navCta}
-          </Link>
+            {menuOpen ? <FiX className="h-5 w-5" /> : <FiMenu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
+
+      {menuOpen && (
+        <div className="border-t border-[#E2E8F3] bg-white px-4 py-4 lg:hidden">
+          <div className="flex flex-col gap-3">
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                className="rounded-xl px-3 py-2 text-[14px] font-medium text-[#202326] hover:bg-[#F9F7F4]"
+              >
+                {item.label}
+              </a>
+            ))}
+            <TrackedWhatsAppButton
+              placement="landing_navbar_mobile"
+              label={t("landing.common.chatWhatsapp", "Chat on WhatsApp")}
+              prefilledMessage={whatsappMessage}
+              className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-[14px] font-semibold text-white"
+            />
+          </div>
+        </div>
+      )}
     </header>
   );
 }

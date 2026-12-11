@@ -42,11 +42,21 @@ const LANGUAGES: LanguageOption[] = [
   },
 ];
 
-export default function LanguageDropdown() {
+interface LanguageDropdownProps {
+  allowedLocales?: SupportedLocale[];
+}
+
+export default function LanguageDropdown({
+  allowedLocales,
+}: LanguageDropdownProps = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const visibleLanguages = allowedLocales
+    ? LANGUAGES.filter((lang) => allowedLocales.includes(lang.code))
+    : LANGUAGES;
 
   // Derive active locale from URL path
   const segments = pathname ? pathname.split("/").filter(Boolean) : [];
@@ -56,7 +66,9 @@ export default function LanguageDropdown() {
       : "en";
 
   const activeOption =
-    LANGUAGES.find((lang) => lang.code === currentLocale) || LANGUAGES[0];
+    visibleLanguages.find((lang) => lang.code === currentLocale) ||
+    visibleLanguages[0] ||
+    LANGUAGES[0];
   const ActiveFlag = activeOption.FlagComponent;
 
   useEffect(() => {
@@ -109,8 +121,8 @@ export default function LanguageDropdown() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full z-50 mt-1.5 w-36 overflow-hidden rounded-xl border border-[#D9E2EE] bg-white py-1 shadow-lg">
-          {LANGUAGES.map((lang) => {
+        <div className="absolute end-0 top-full z-50 mt-1.5 w-36 overflow-hidden rounded-xl border border-[#D9E2EE] bg-white py-1 shadow-lg">
+          {visibleLanguages.map((lang) => {
             const Flag = lang.FlagComponent;
             const isSelected = lang.code === currentLocale;
             return (
