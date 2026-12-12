@@ -71,10 +71,6 @@ export default function LandingProjectCard({
         ? "bg-[#E5ECF6] text-[#1B3A6B]"
         : "bg-[#B8963E] text-white";
 
-  const deliveryYear = project.deliveryDate
-    ? new Date(project.deliveryDate).getFullYear()
-    : null;
-
   const advantages: string[] = [];
   if (project.projectTypes?.length) {
     advantages.push(project.projectTypes.map((tp) => tp.name).slice(0, 2).join(" & "));
@@ -92,11 +88,6 @@ export default function LandingProjectCard({
         .join(" & ")
     );
   }
-  if (deliveryYear && !isNaN(deliveryYear) && advantages.length < 3) {
-    advantages.push(
-      `${t("landing.featured.delivery", "Delivery")}: ${deliveryYear}`
-    );
-  }
   while (advantages.length < 3) {
     advantages.push(
       advantages.length === 1
@@ -112,20 +103,16 @@ export default function LandingProjectCard({
           src={imageSrc}
           alt={project.name}
           fill
+          draggable={false}
           sizes="(max-width: 768px) 100vw, 33vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+        <div className="absolute left-3 top-3">
           <span
             className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider shadow-xs ${segmentColors}`}
           >
             {segmentLabel}
           </span>
-          {deliveryYear && !isNaN(deliveryYear) && (
-            <span className="rounded-full bg-[#1B3A6B]/85 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-              {deliveryYear}
-            </span>
-          )}
         </div>
       </div>
 

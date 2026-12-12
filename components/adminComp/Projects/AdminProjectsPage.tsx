@@ -21,6 +21,7 @@ export default function AdminProjectsPage() {
   const [selectedFacilityIds, setSelectedFacilityIds] = useState<number[]>([]);
   const [selectedProjectType, setSelectedProjectType] = useState<ProjectTierType | undefined>(undefined);
   const [isFeatureFilter, setIsFeatureFilter] = useState<boolean | undefined>(undefined);
+  const [isLandingPageFilter, setIsLandingPageFilter] = useState<boolean | undefined>(undefined);
   const [isHotOfferFilter, setIsHotOfferFilter] = useState<boolean | undefined>(undefined);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -39,6 +40,7 @@ export default function AdminProjectsPage() {
     FacilityId: selectedFacilityIds[0],
     ProjectType: selectedProjectType,
     IsFeature: isFeatureFilter,
+    IsLandingPage: isLandingPageFilter,
     IsHotOffer: isHotOfferFilter,
     Search: searchTerm.trim() || undefined,
   });
@@ -69,6 +71,7 @@ export default function AdminProjectsPage() {
       selectedFacilityIds.length > 0 ||
       selectedProjectType ||
       isFeatureFilter !== undefined ||
+      isLandingPageFilter !== undefined ||
       isHotOfferFilter !== undefined ||
       searchTerm.trim()
   );
@@ -85,6 +88,7 @@ export default function AdminProjectsPage() {
     setSelectedFacilityIds([]);
     setSelectedProjectType(undefined);
     setIsFeatureFilter(undefined);
+    setIsLandingPageFilter(undefined);
     setIsHotOfferFilter(undefined);
     setSearchTerm("");
     setPageNumber(1);
@@ -146,6 +150,11 @@ export default function AdminProjectsPage() {
           isFeatureFilter={isFeatureFilter}
           onToggleFeature={() => {
             setIsFeatureFilter((prev) => (prev === true ? undefined : true));
+            setPageNumber(1);
+          }}
+          isLandingPageFilter={isLandingPageFilter}
+          onToggleLandingPage={() => {
+            setIsLandingPageFilter((prev) => (prev === true ? undefined : true));
             setPageNumber(1);
           }}
           isHotOfferFilter={isHotOfferFilter}

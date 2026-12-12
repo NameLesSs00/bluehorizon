@@ -2,86 +2,51 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { createContact } from "@/clientApi/contactsApi";
-import { showApiErrorToast } from "@/shared/utils/errorHandler";
 import { trackLeadSubmission } from "@/shared/utils/trackingEvents";
-import {
-  formatAttributionSummary,
-  getStoredAttribution,
-} from "@/shared/utils/utmTracker";
+import { getStoredAttribution } from "@/shared/utils/utmTracker";
 import { forwardLeadToCrm } from "./crmWebhookAction";
 
 export interface LandingLeadInput {
   name: string;
   phone: string;
+  email?: string;
+  bestTimeToContact?: string;
   budget?: string;
   timeframe?: string;
+  notes?: string;
   projectName?: string;
   sourceSection: string;
   locale: string;
-}
-
-function splitName(fullName: string): { firstName: string; lastName: string } {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) {
-    return { firstName: "Landing", lastName: "Lead" };
-  }
-  if (parts.length === 1) {
-    return { firstName: parts[0], lastName: "-" };
-  }
-  return {
-    firstName: parts[0],
-    lastName: parts.slice(1).join(" "),
-  };
 }
 
 export function useLandingLeadMutation(onSuccessCallback?: () => void) {
   return useMutation({
     mutationFn: async (input: LandingLeadInput) => {
       const utm = getStoredAttribution();
-      const { firstName, lastName } = splitName(input.name);
-      const utmSummary = formatAttributionSummary(utm);
+      const firstName = input.name.trim().split(/\s+/)[0] || input.name.trim();
 
-      const noteSegments = [
-        `Landing Source: ${input.sourceSection}`,
-        input.projectName ? `Project: ${input.projectName}` : null,
-        input.budget ? `Budget: ${input.budget}` : null,
-        input.timeframe ? `Timeframe: ${input.timeframe}` : null,
-        `Language: ${input.locale.toUpperCase()}`,
-        utmSummary ? `UTM: ${utmSummary}` : null,
-      ].filter(Boolean);
-
-      const res = await createContact({
-        firstName,
-        lastName,
-        email: "landing-lead@bluehorizon.local",
-        phone: input.phone.trim(),
-        type: "BuyUnit",
-        hearFrom: utm.utm_source ? "Advertisement" : "Other",
-        notes: noteSegments.join(" | "),
-      });
-
-      if (!res.success) {
-        const errMsg =
-          Array.isArray(res.errors) && res.errors.length > 0
-            ? res.errors.join(" | ")
-            : res.message || "Failed to submit enquiry";
-        throw new Error(errMsg);
-      }
-
-      void forwardLeadToCrm({
+      const result = await forwardLeadToCrm({
         name: input.name.trim(),
         phone: input.phone.trim(),
-        budget: input.budget,
-        timeframe: input.timeframe,
-        projectName: input.projectName,
+        email: input.email?.trim() || undefined,
+        bestTimeToContact: input.bestTimeToContact?.trim() || undefined,
+        budget: input.budget || undefined,
+        timeframe: input.timeframe || undefined,
+        notes: input.notes?.trim() || undefined,
+        projectName: input.projectName || undefined,
         sourceSection: input.sourceSection,
         locale: input.locale,
         utm,
         submittedAt: new Date().toISOString(),
       });
 
-      return { res, input, firstName };
+      if (!result.forwarded) {
+        throw new Error(
+          result.error || "Failed to send enquiry to CRM. Please try again."
+        );
+      }
+
+      return { input, firstName };
     },
     onSuccess: ({ input, firstName }) => {
       trackLeadSubmission({
@@ -101,7 +66,11 @@ export function useLandingLeadMutation(onSuccessCallback?: () => void) {
       onSuccessCallback?.();
     },
     onError: (error) => {
-      showApiErrorToast(error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to submit enquiry. Please try again or message us on WhatsApp."
+      );
     },
   });
 }

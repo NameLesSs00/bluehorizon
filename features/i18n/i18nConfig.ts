@@ -8,7 +8,9 @@ export type SupportedLocale = "en" | "de" | "ar" | "ru";
 export const DEFAULT_LOCALE: SupportedLocale = "en";
 export const SUPPORTED_LOCALES: SupportedLocale[] = ["en", "de", "ar", "ru"];
 
-export type Dictionary = typeof enDict;
+export type Dictionary = Omit<typeof enDict, "landing"> & {
+  landing?: typeof enDict.landing;
+};
 
 const DICTIONARIES: Record<SupportedLocale, Dictionary> = {
   en: enDict,

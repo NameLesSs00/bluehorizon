@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { FiArrowRight, FiSend } from "react-icons/fi";
+import { FiArrowRight, FiChevronDown, FiSend } from "react-icons/fi";
 import { toast } from "sonner";
 import { getFullImageUrl } from "@/clientApi/blogsApi";
 import TrackedWhatsAppButton from "@/components/UserComp/Common/TrackedWhatsAppButton";
@@ -35,11 +35,18 @@ export default function LandingHeroSection({
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [budget, setBudget] = useState("");
+  const [timeframe, setTimeframe] = useState("");
+  const [notes, setNotes] = useState("");
+  const [showMoreFields, setShowMoreFields] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const leadMutation = useLandingLeadMutation(() => {
     setName("");
     setPhone("");
+    setBudget("");
+    setTimeframe("");
+    setNotes("");
     setSubmitted(true);
   });
 
@@ -57,6 +64,9 @@ export default function LandingHeroSection({
     leadMutation.mutate({
       name,
       phone,
+      budget: budget || undefined,
+      timeframe: timeframe || undefined,
+      notes: notes || undefined,
       sourceSection: "hero_enquiry_form",
       locale,
     });
@@ -145,15 +155,15 @@ export default function LandingHeroSection({
           transition={{ duration: 0.72, delay: 0.14, ease: LUXURY_EASE }}
           className="lg:col-span-5"
         >
-          <div className="rounded-[24px] border border-white/20 bg-white/95 p-5 shadow-2xl backdrop-blur-md sm:p-8">
-            <div className="border-b border-[#E2E8F3] pb-4">
+          <div className="rounded-[20px] border border-white/20 bg-white/95 p-4 shadow-2xl backdrop-blur-md sm:rounded-[24px] sm:p-7">
+            <div className="border-b border-[#E2E8F3] pb-3">
               <h2
-                className="text-[20px] font-bold text-[#202326] sm:text-[22px]"
+                className="text-[18px] font-bold text-[#202326] sm:text-[21px]"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
                 {t("landing.heroForm.title", "Get Personalized Property Options")}
               </h2>
-              <p className="mt-1 text-[13px] text-[#65706B]">
+              <p className="mt-0.5 text-[12.5px] text-[#65706B]">
                 {t(
                   "landing.heroForm.subtitle",
                   "Leave your contact details to receive prices, floor plans, and payment terms."
@@ -162,7 +172,7 @@ export default function LandingHeroSection({
             </div>
 
             {submitted ? (
-              <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center">
+              <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center">
                 <p className="text-[15px] font-semibold text-emerald-800">
                   {t("landing.common.thankYouTitle", "Thank you! Request received.")}
                 </p>
@@ -181,18 +191,47 @@ export default function LandingHeroSection({
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+              <form onSubmit={handleSubmit} className="mt-4 space-y-3">
                 <LandingLeadFields
                   name={name}
                   phone={phone}
                   onNameChange={setName}
                   onPhoneChange={setPhone}
+                  budget={showMoreFields ? budget : undefined}
+                  onBudgetChange={showMoreFields ? setBudget : undefined}
+                  timeframe={showMoreFields ? timeframe : undefined}
+                  onTimeframeChange={showMoreFields ? setTimeframe : undefined}
+                  notes={showMoreFields ? notes : undefined}
+                  onNotesChange={showMoreFields ? setNotes : undefined}
+                  twoColumnsOnSm
+                  showLabels={false}
                 />
+
+                <button
+                  type="button"
+                  onClick={() => setShowMoreFields((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#2B5FA6] hover:text-[#1B3A6B]"
+                >
+                  <span>
+                    {showMoreFields
+                      ? locale === "ar"
+                        ? "إخفاء التفاصيل الإضافية"
+                        : "Hide extra details"
+                      : locale === "ar"
+                        ? "+ إضافة الميزانية أو الموعد أو ملاحظات (اختياري)"
+                        : "+ Add budget, timeframe or notes (optional)"}
+                  </span>
+                  <FiChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      showMoreFields ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
 
                 <button
                   type="submit"
                   disabled={leadMutation.isPending}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#1B3A6B] px-6 py-3 text-[14px] font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2B5FA6] disabled:opacity-60"
+                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#1B3A6B] px-6 py-3 text-[14px] font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2B5FA6] disabled:opacity-60"
                 >
                   <FiSend className="h-4 w-4" />
                   <span>

@@ -17,6 +17,8 @@ interface ProjectRelationsFieldsProps {
   onFurnitureTypeChange: (val: FurnitureTypeEnum) => void;
   isFeature: boolean;
   onIsFeatureChange: (val: boolean) => void;
+  isLandingPage: boolean;
+  onIsLandingPageChange: (val: boolean) => void;
   selectedProjectTypeIds: number[];
   onToggleProjectType: (id: number) => void;
   selectedFacilityIds: number[];
@@ -34,6 +36,8 @@ export default function ProjectRelationsFields({
   onFurnitureTypeChange,
   isFeature,
   onIsFeatureChange,
+  isLandingPage,
+  onIsLandingPageChange,
   selectedProjectTypeIds,
   onToggleProjectType,
   selectedFacilityIds,
@@ -136,6 +140,19 @@ export default function ProjectRelationsFields({
             />
             <span className="text-[13px] font-semibold text-[#2B5FA6]">
               Featured Project
+            </span>
+          </label>
+        </div>
+        <div className="flex flex-col justify-end">
+          <label className="inline-flex cursor-pointer items-center gap-3 rounded-xl border border-[#D0D9EA] bg-white p-3 hover:bg-[#F9F7F4]">
+            <input
+              type="checkbox"
+              checked={isLandingPage}
+              onChange={(e) => onIsLandingPageChange(e.target.checked)}
+              className="h-4 w-4 rounded text-[#1B3A6B] focus:ring-[#1B3A6B]"
+            />
+            <span className="text-[13px] font-semibold text-[#1B3A6B]">
+              Show on Landing Page
             </span>
           </label>
         </div>

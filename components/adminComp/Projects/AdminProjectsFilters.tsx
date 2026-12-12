@@ -19,6 +19,8 @@ interface AdminProjectsFiltersProps {
   onProjectTypeChange: (val: ProjectTierType | undefined) => void;
   isFeatureFilter: boolean | undefined;
   onToggleFeature: () => void;
+  isLandingPageFilter: boolean | undefined;
+  onToggleLandingPage: () => void;
   isHotOfferFilter: boolean | undefined;
   onToggleHotOffer: () => void;
   hasActiveFilters: boolean;
@@ -39,6 +41,8 @@ export default function AdminProjectsFilters({
   onProjectTypeChange,
   isFeatureFilter,
   onToggleFeature,
+  isLandingPageFilter,
+  onToggleLandingPage,
   isHotOfferFilter,
   onToggleHotOffer,
   hasActiveFilters,
@@ -187,6 +191,18 @@ export default function AdminProjectsFilters({
         }`}
       >
         Featured Only
+      </button>
+
+      <button
+        type="button"
+        onClick={onToggleLandingPage}
+        className={`rounded-xl border px-3.5 py-2 text-[12px] font-medium transition-colors ${
+          isLandingPageFilter === true
+            ? "border-[#1B3A6B] bg-[#1B3A6B] text-white"
+            : "border-[#D0D9EA] bg-white text-[#202326] hover:bg-[#F0F3FA]"
+        }`}
+      >
+        Landing Page Only
       </button>
 
       {/* Hot Offer Filter */}

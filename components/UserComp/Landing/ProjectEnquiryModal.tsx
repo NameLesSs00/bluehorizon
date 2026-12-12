@@ -1,12 +1,13 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { FiPhone, FiSend, FiUser, FiX } from "react-icons/fi";
+import { FiSend, FiX } from "react-icons/fi";
 import { toast } from "sonner";
 import TrackedWhatsAppButton from "@/components/UserComp/Common/TrackedWhatsAppButton";
 import { useTranslation } from "@/features/i18n/useTranslation";
 import { useLandingLeadMutation } from "@/features/leads/useLandingLeadMutation";
 import { ProjectItem } from "@/models/project";
+import LandingLeadFields from "./LandingLeadFields";
 import { PriceSegment } from "./LandingProjectCard";
 
 interface ProjectEnquiryModalProps {
@@ -25,7 +26,9 @@ export default function ProjectEnquiryModal({
   const { t, locale, direction } = useTranslation();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [budget, setBudget] = useState("");
   const [timeframe, setTimeframe] = useState("");
+  const [notes, setNotes] = useState("");
 
   useEffect(() => {
     if (!isOpen) return;
@@ -39,7 +42,9 @@ export default function ProjectEnquiryModal({
   const leadMutation = useLandingLeadMutation(() => {
     setName("");
     setPhone("");
+    setBudget("");
     setTimeframe("");
+    setNotes("");
     onClose();
   });
 
@@ -60,7 +65,9 @@ export default function ProjectEnquiryModal({
     leadMutation.mutate({
       name,
       phone,
+      budget: budget || undefined,
       timeframe: timeframe || undefined,
+      notes: notes || undefined,
       projectName: `${project?.name ?? ""} (${segment})`,
       sourceSection: "featured_project_modal",
       locale,
@@ -108,66 +115,18 @@ export default function ProjectEnquiryModal({
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          <div>
-            <label className="mb-1 block text-[12px] font-semibold text-[#202326]">
-              {t("landing.common.nameLabel", "Your Name *")}
-            </label>
-            <div className="relative">
-              <FiUser className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#65706B]" />
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t("landing.common.namePlaceholder", "Full name")}
-                className="w-full rounded-xl border border-[#D0D9EA] bg-[#F9F7F4] py-2.5 ps-10 pe-3.5 text-[14px] outline-none focus:border-[#2B5FA6] focus:bg-white"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-[12px] font-semibold text-[#202326]">
-              {t("landing.common.phoneLabel", "Phone / WhatsApp *")}
-            </label>
-            <div className="relative">
-              <FiPhone className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#65706B]" />
-              <input
-                type="tel"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+20 / +44 / +49 ..."
-                className="w-full rounded-xl border border-[#D0D9EA] bg-[#F9F7F4] py-2.5 ps-10 pe-3.5 text-[14px] outline-none focus:border-[#2B5FA6] focus:bg-white"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-[12px] font-semibold text-[#202326]">
-              {t("landing.common.timeframeLabel", "Expected Purchase Timeframe")}
-            </label>
-            <select
-              value={timeframe}
-              onChange={(e) => setTimeframe(e.target.value)}
-              className="w-full rounded-xl border border-[#D0D9EA] bg-[#F9F7F4] px-3.5 py-2.5 text-[14px] outline-none focus:border-[#2B5FA6] focus:bg-white"
-            >
-              <option value="">
-                {t("landing.common.selectTimeframe", "Select timeframe")}
-              </option>
-              <option value="Immediately (1-3 months)">
-                {t("landing.timeframes.immediate", "Immediately (1–3 months)")}
-              </option>
-              <option value="Within 3-6 months">
-                {t("landing.timeframes.months3to6", "Within 3–6 months")}
-              </option>
-              <option value="Within 6-12 months">
-                {t("landing.timeframes.months6to12", "Within 6–12 months")}
-              </option>
-              <option value="Exploring options">
-                {t("landing.timeframes.exploring", "Exploring options")}
-              </option>
-            </select>
-          </div>
+          <LandingLeadFields
+            name={name}
+            phone={phone}
+            onNameChange={setName}
+            onPhoneChange={setPhone}
+            budget={budget}
+            onBudgetChange={setBudget}
+            timeframe={timeframe}
+            onTimeframeChange={setTimeframe}
+            notes={notes}
+            onNotesChange={setNotes}
+          />
 
           <button
             type="submit"

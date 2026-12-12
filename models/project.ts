@@ -52,6 +52,7 @@ export interface ProjectItem {
   id: number;
   name: string;
   description: string;
+  isLandingPage?: boolean;
   locationId: number | null;
   locationName: string | null;
   deliveryDate: string | null;
@@ -95,6 +96,7 @@ export interface ProjectsQueryParams {
   DeliveryDateFrom?: string;
   DeliveryDateTo?: string;
   IsFeature?: boolean;
+  IsLandingPage?: boolean;
   IsHotOffer?: boolean;
   StartDateHotOffer?: string;
   EndDateHotOffer?: string;
@@ -113,6 +115,7 @@ export interface CreateProjectRequestDto {
   name: LocalizedText;
   description: LocalizedText;
   locationId: number | null;
+  isLandingPage: boolean;
   deliveryDate: string | null;
   isFurniture: boolean;
   furnitureType: number;
@@ -136,6 +139,7 @@ export interface LocalizedProjectDetails {
   id: number;
   name: LocalizedText;
   description: LocalizedText;
+  isLandingPage?: boolean;
   locationId: number | null;
   deliveryDate: string | null;
   isFurniture: boolean;

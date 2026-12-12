@@ -22,21 +22,35 @@ export default function CatalogueConversionSection() {
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [budget, setBudget] = useState("");
+  const [timeframe, setTimeframe] = useState("");
+  const [notes, setNotes] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   const { data: projectsData } = usePublicProjectsQuery({
     Language: locale,
     Currency: currentCurrency,
     PageNumber: 1,
-    PageSize: 6,
+    PageSize: 100,
   });
 
-  const previewProjects = (projectsData?.items ?? []).slice(0, 3);
+  const seenImages = new Set<string>();
+  const previewProjects = (projectsData?.items ?? [])
+    .filter((project) => {
+      const imageUrl = project.imageUrls?.[0];
+      if (!imageUrl || seenImages.has(imageUrl)) return false;
+      seenImages.add(imageUrl);
+      return true;
+    })
+    .slice(0, 3);
   const totalProjects = projectsData?.totalCount ?? previewProjects.length;
 
   const leadMutation = useLandingLeadMutation(() => {
     setName("");
     setPhone("");
+    setBudget("");
+    setTimeframe("");
+    setNotes("");
     setSubmitted(true);
   });
 
@@ -55,6 +69,9 @@ export default function CatalogueConversionSection() {
     leadMutation.mutate({
       name,
       phone,
+      budget: budget || undefined,
+      timeframe: timeframe || undefined,
+      notes: notes || undefined,
       sourceSection: "property_catalogue_form",
       locale,
     });
@@ -126,10 +143,7 @@ export default function CatalogueConversionSection() {
               {previewProjects.length > 0 && (
                 <div className="mt-7 grid grid-cols-3 gap-2.5 sm:gap-3">
                   {previewProjects.map((proj) => {
-                    const img =
-                      proj.imageUrls && proj.imageUrls.length > 0
-                        ? getFullProjectImageUrl(proj.imageUrls[0])
-                        : "/HomePage/hero/homeImage.jpg";
+                    const img = getFullProjectImageUrl(proj.imageUrls[0]);
                     return (
                       <div
                         key={proj.id}
@@ -195,6 +209,13 @@ export default function CatalogueConversionSection() {
                     phone={phone}
                     onNameChange={setName}
                     onPhoneChange={setPhone}
+                    budget={budget}
+                    onBudgetChange={setBudget}
+                    timeframe={timeframe}
+                    onTimeframeChange={setTimeframe}
+                    notes={notes}
+                    onNotesChange={setNotes}
+                    twoColumnsOnSm
                     surfaceClassName="bg-white"
                   />
 

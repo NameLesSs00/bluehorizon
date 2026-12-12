@@ -70,6 +70,7 @@ export default function ProjectFormDrawer({
   const [isFurniture, setIsFurniture] = useState(false);
   const [furnitureType, setFurnitureType] = useState<FurnitureTypeEnum>(FurnitureTypeEnum.None);
   const [isFeature, setIsFeature] = useState(false);
+  const [isLandingPage, setIsLandingPage] = useState(false);
 
   const [projectType, setProjectType] = useState<ProjectTierType>("TopSeller");
   const [isHotOffer, setIsHotOffer] = useState(false);
@@ -88,7 +89,7 @@ export default function ProjectFormDrawer({
       setDescEn(""); setDescDe(""); setDescAr(""); setDescRu("");
       setLocationId(null); setDeliveryDate("");
       setIsFurniture(false); setFurnitureType(FurnitureTypeEnum.None);
-      setIsFeature(false); setProjectType("TopSeller");
+      setIsFeature(false); setIsLandingPage(false); setProjectType("TopSeller");
       setIsHotOffer(false); setStartDateHotOffer(""); setEndDateHotOffer("");
       setProjectTypeIds([]); setFacilityIds([]); setInitialFacilityIds([]);
       setPrices(defaultPrices); setInitialImages([]);
@@ -109,6 +110,7 @@ export default function ProjectFormDrawer({
       setIsFurniture(detailsData.isFurniture);
       setFurnitureType(detailsData.furnitureType);
       setIsFeature(detailsData.isFeature);
+      setIsLandingPage(detailsData.isLandingPage ?? Boolean(projectToEdit.isLandingPage));
       setProjectType(parseTier(detailsData.projectType));
       setIsHotOffer(detailsData.isHotOffer);
       setStartDateHotOffer(toDateTimeLocal(detailsData.startDateHotOffer));
@@ -124,6 +126,7 @@ export default function ProjectFormDrawer({
       setDeliveryDate(projectToEdit.deliveryDate ? projectToEdit.deliveryDate.substring(0, 10) : "");
       setIsFurniture(Boolean(projectToEdit.isFurniture));
       setIsFeature(Boolean(projectToEdit.isFeature));
+      setIsLandingPage(Boolean(projectToEdit.isLandingPage));
       setProjectType(parseTier(projectToEdit.projectType));
       setIsHotOffer(Boolean(projectToEdit.isHotOffer));
       setStartDateHotOffer(toDateTimeLocal(projectToEdit.startDateHotOffer));
@@ -185,6 +188,7 @@ export default function ProjectFormDrawer({
         ru: descRu.trim() || descEn.trim(),
       },
       locationId,
+      isLandingPage,
       deliveryDate: deliveryDate ? new Date(deliveryDate).toISOString() : null,
       isFurniture,
       furnitureType,
@@ -263,6 +267,7 @@ export default function ProjectFormDrawer({
           isFurniture={isFurniture} onIsFurnitureChange={setIsFurniture}
           furnitureType={furnitureType} onFurnitureTypeChange={setFurnitureType}
           isFeature={isFeature} onIsFeatureChange={setIsFeature}
+          isLandingPage={isLandingPage} onIsLandingPageChange={setIsLandingPage}
           selectedProjectTypeIds={projectTypeIds} onToggleProjectType={handleToggleProjectType}
           selectedFacilityIds={facilityIds} onToggleFacility={handleToggleFacility}
         />

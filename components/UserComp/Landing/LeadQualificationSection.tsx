@@ -29,6 +29,7 @@ export default function LeadQualificationSection() {
   const [timeframe, setTimeframe] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [notes, setNotes] = useState("");
   const [done, setDone] = useState(false);
 
   const { data: projectsData } = usePublicProjectsQuery({
@@ -87,6 +88,7 @@ export default function LeadQualificationSection() {
       phone,
       budget,
       timeframe,
+      notes: notes || undefined,
       projectName: activeMatches.map((m) => m.project.name).join(", ") || undefined,
       sourceSection: "qualification_quiz",
       locale,
@@ -302,6 +304,8 @@ export default function LeadQualificationSection() {
                       phone={phone}
                       onNameChange={setName}
                       onPhoneChange={setPhone}
+                      notes={notes}
+                      onNotesChange={setNotes}
                       twoColumnsOnSm
                       showLabels={false}
                     />
