@@ -7,12 +7,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "realestate44.runasp.net",
+        hostname: "bluehorizonv2.runasp.net",
         pathname: "/**",
       },
       {
         protocol: "http",
-        hostname: "realestate44.runasp.net",
+        hostname: "bluehorizonv2.runasp.net",
         pathname: "/**",
       },
     ],

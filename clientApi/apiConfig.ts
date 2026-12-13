@@ -4,7 +4,7 @@ import { ApiResponse, AuthTokenData } from "@/models/admin";
 export type { ApiResponse };
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://realestate44.runasp.net";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://bluehorizonv2.runasp.net";
 
 export interface AuthCallbacks {
   getAccessToken: () => string | null;
