@@ -34,7 +34,7 @@ export async function generateMetadata({
     title: copy.title,
     description: copy.description,
     locale,
-    path: "/landing",
+    path: "/landing-page",
   });
 }
 

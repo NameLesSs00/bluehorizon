@@ -12,7 +12,7 @@ const LOCALES = ["en", "de", "ar", "ru"] as const;
 
 const STATIC_PATHS = [
   "",
-  "/landing",
+  "/landing-page",
   "/projects",
   "/areas",
   "/locations",
