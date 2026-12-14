@@ -22,50 +22,6 @@ export interface CrmForwardResult {
   error?: string;
 }
 
-function parsePhoneForEngaz(rawPhone: string): { code: string; phone: string } {
-  const cleaned = rawPhone.trim().replace(/[\s()-]/g, "");
-  const plusMatch = cleaned.match(/^(\+\d{1,3})(\d{6,})$/);
-  if (plusMatch) {
-    return { code: plusMatch[1], phone: plusMatch[2] };
-  }
-  const digits = cleaned.replace(/[^\d]/g, "");
-  if (digits.startsWith("00") && digits.length > 9) {
-    return { code: `+${digits.slice(2, 4)}`, phone: digits.slice(4) };
-  }
-  if (digits.startsWith("20") && digits.length >= 11) {
-    return { code: "+20", phone: digits.slice(2) };
-  }
-  return { code: "+20", phone: digits };
-}
-
-function parseEngazTarget(webhookUrl: string): {
-  endpoint: string;
-  subdomain: string;
-} | null {
-  try {
-    const parsed = new URL(webhookUrl);
-    if (!parsed.hostname.includes("engazcrm.net")) return null;
-
-    const subdomain = parsed.hostname.split(".")[0] || "bluehorizon";
-    const lpMatch = parsed.pathname.match(/\/lp\/[^/]+\/([^/]+)/i);
-    if (lpMatch?.[1]) {
-      return {
-        endpoint: `https://api.engazcrm.net/api/company2/save/${encodeURIComponent(
-          lpMatch[1]
-        )}`,
-        subdomain,
-      };
-    }
-
-    if (parsed.pathname.includes("/company2/save/")) {
-      return { endpoint: webhookUrl, subdomain };
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
 function buildFullNotes(payload: CrmLeadWebhookPayload): string {
   const utmParts = [
     payload.utm.utm_source ? `utm_source=${payload.utm.utm_source}` : null,
@@ -101,81 +57,30 @@ export async function forwardLeadToCrm(
   }
 
   try {
-    const fullNotes = buildFullNotes(payload);
-    const engaz = parseEngazTarget(webhookUrl);
-
-    if (engaz) {
-      const mobile = parsePhoneForEngaz(payload.phone);
-
-      const bestTimeField = [
-        payload.bestTimeToContact?.trim() || null,
-        payload.budget ? `Budget: ${payload.budget}` : null,
-        payload.notes?.trim() || null,
-      ]
-        .filter(Boolean)
-        .join(" | ");
-
-      const timeframeField = [
-        payload.timeframe || null,
-        payload.projectName ? `Project: ${payload.projectName}` : null,
-      ]
-        .filter(Boolean)
-        .join(" | ");
-
-      const engazBody: Record<string, unknown> = {
-        full_name: payload.name.trim(),
-        mobile,
-        client_17920747677511: bestTimeField || fullNotes,
-        client_17940550417918: timeframeField,
-      };
-      if (payload.email?.trim()) {
-        engazBody.email = payload.email.trim();
-      }
-
-      const response = await fetch(engaz.endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          Origin: `https://${engaz.subdomain}.engazcrm.net`,
-          Referer: `https://${engaz.subdomain}.engazcrm.net/`,
-          subdomain: engaz.subdomain,
-        },
-        body: JSON.stringify(engazBody),
-      });
-
-      if (!response.ok) {
-        let detail = `CRM returned status ${response.status}`;
-        try {
-          const errJson = (await response.json()) as {
-            message?: string;
-            errors?: Record<string, string[]>;
-          };
-          const firstFieldErr = errJson.errors
-            ? Object.values(errJson.errors).flat()[0]
-            : undefined;
-          if (firstFieldErr || errJson.message) {
-            detail = firstFieldErr || errJson.message || detail;
-          }
-        } catch {
-          // Keep status fallback
-        }
-        return { forwarded: false, error: detail };
-      }
-
-      return { forwarded: true };
-    }
+    const webhookBody = {
+      full_name: payload.name.trim(),
+      mobile: payload.phone.trim(),
+    };
 
     const response = await fetch(webhookUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...payload, fullNotes }),
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(webhookBody),
     });
 
-    if (!response.ok) {
+    const data = (await response.json().catch(() => null)) as {
+      status?: boolean;
+      code?: number;
+      message?: string;
+    } | null;
+
+    if (!response.ok || (data && data.status === false)) {
       return {
         forwarded: false,
-        error: `CRM webhook returned status ${response.status}`,
+        error: data?.message || `CRM returned status ${response.status}`,
       };
     }
 

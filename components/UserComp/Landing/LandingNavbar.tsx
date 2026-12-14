@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { FiMenu, FiX } from "react-icons/fi";
 import LanguageDropdown from "@/components/UserComp/Common/LanguageDropdown";
 import TrackedWhatsAppButton from "@/components/UserComp/Common/TrackedWhatsAppButton";
@@ -29,9 +28,9 @@ export default function LandingNavbar() {
       dir={direction}
       className="sticky top-0 z-40 w-full border-b border-[#E2E8F3] bg-white/95 backdrop-blur-md"
     >
-      <div className="mx-auto flex h-[72px] max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href={`/${locale}`} className="flex shrink-0 items-center">
-          <div className="relative h-11 w-36 sm:h-12 sm:w-40">
+      <div className="mx-auto flex h-[78px] max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="flex shrink-0 items-center">
+          <div className="relative h-13 w-44 sm:h-14 sm:w-52">
             <Image
               src="/logo.svg"
               alt="Blue Horizon"
@@ -40,7 +39,7 @@ export default function LandingNavbar() {
               className="object-contain"
             />
           </div>
-        </Link>
+        </div>
 
         <nav className="hidden items-center gap-7 lg:flex">
           {navItems.map((item) => (

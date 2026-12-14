@@ -61,12 +61,21 @@ export default function LandingHeroSection({
       );
       return;
     }
+    if (!budget || !timeframe || !notes.trim()) {
+      setShowMoreFields(true);
+      toast.error(
+        locale === "ar"
+          ? "يرجى استكمال الميزانية وموعد الشراء والملاحظات."
+          : "Please complete your budget, timeframe, and notes."
+      );
+      return;
+    }
     leadMutation.mutate({
       name,
       phone,
-      budget: budget || undefined,
-      timeframe: timeframe || undefined,
-      notes: notes || undefined,
+      budget,
+      timeframe,
+      notes,
       sourceSection: "hero_enquiry_form",
       locale,
     });
@@ -80,7 +89,7 @@ export default function LandingHeroSection({
   return (
     <section
       dir={direction}
-      className="relative overflow-hidden bg-[#1B3A6B] py-10 sm:py-16 lg:py-24"
+      className="relative overflow-hidden bg-[#1B3A6B] py-8 sm:py-11 lg:py-14"
     >
       <div className="absolute inset-0 z-0">
         <motion.div
@@ -112,7 +121,7 @@ export default function LandingHeroSection({
           className="text-white lg:col-span-7"
         >
           <h1
-            className="text-[28px] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[42px] lg:text-[54px]"
+            className="text-[26px] font-bold leading-[1.14] tracking-[-0.02em] sm:text-[38px] lg:text-[46px]"
             style={{ fontFamily: "var(--font-manrope)" }}
           >
             {t(
@@ -122,7 +131,7 @@ export default function LandingHeroSection({
           </h1>
 
           <p
-            className="mt-4 max-w-xl text-[15px] leading-[1.65] text-white/90 sm:text-[17px]"
+            className="mt-3 max-w-xl text-[14.5px] leading-[1.6] text-white/90 sm:text-[16px]"
             style={{ fontFamily: "var(--font-inter)" }}
           >
             {t(
@@ -131,7 +140,7 @@ export default function LandingHeroSection({
             )}
           </p>
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <a
               href="#featured"
               className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#B8963E] px-7 py-3 text-[14px] font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#D4A843] sm:w-auto"
@@ -155,7 +164,7 @@ export default function LandingHeroSection({
           transition={{ duration: 0.72, delay: 0.14, ease: LUXURY_EASE }}
           className="lg:col-span-5"
         >
-          <div className="rounded-[20px] border border-white/20 bg-white/95 p-4 shadow-2xl backdrop-blur-md sm:rounded-[24px] sm:p-7">
+          <div className="rounded-[20px] border border-white/20 bg-white/95 p-4 shadow-2xl backdrop-blur-md sm:rounded-[24px] sm:p-6">
             <div className="border-b border-[#E2E8F3] pb-3">
               <h2
                 className="text-[18px] font-bold text-[#202326] sm:text-[21px]"
@@ -215,11 +224,11 @@ export default function LandingHeroSection({
                   <span>
                     {showMoreFields
                       ? locale === "ar"
-                        ? "إخفاء التفاصيل الإضافية"
-                        : "Hide extra details"
+                        ? "إخفاء الميزانية والموعد والملاحظات"
+                        : "Hide budget, timeframe & notes"
                       : locale === "ar"
-                        ? "+ إضافة الميزانية أو الموعد أو ملاحظات (اختياري)"
-                        : "+ Add budget, timeframe or notes (optional)"}
+                        ? "+ استكمل الميزانية وموعد الشراء والملاحظات (مطلوب)"
+                        : "+ Budget, timeframe & notes (Required)"}
                   </span>
                   <FiChevronDown
                     className={`h-3.5 w-3.5 transition-transform duration-200 ${

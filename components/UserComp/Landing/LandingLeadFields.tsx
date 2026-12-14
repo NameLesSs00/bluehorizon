@@ -79,10 +79,11 @@ export default function LandingLeadFields({
             <input
               type="tel"
               required
+              minLength={10}
               autoComplete="tel"
               value={phone}
               onChange={(e) => onPhoneChange(e.target.value)}
-              placeholder="+20 / +44 / +49 ..."
+              placeholder="+201000000000"
               className={inputClass}
             />
           </div>
@@ -99,12 +100,13 @@ export default function LandingLeadFields({
                 </label>
               )}
               <select
+                required
                 value={budget || ""}
                 onChange={(e) => onBudgetChange(e.target.value)}
                 className={selectClass}
               >
                 <option value="">
-                  {t("landing.common.selectBudget", "Select budget range")}
+                  {t("landing.common.selectBudget", "Select budget range")} *
                 </option>
                 <option value="Under $75,000">
                   {t("landing.budgets.under75", "Under $75,000")}
@@ -130,12 +132,13 @@ export default function LandingLeadFields({
                 </label>
               )}
               <select
+                required
                 value={timeframe || ""}
                 onChange={(e) => onTimeframeChange(e.target.value)}
                 className={selectClass}
               >
                 <option value="">
-                  {t("landing.common.selectTimeframe", "Select timeframe")}
+                  {t("landing.common.selectTimeframe", "Select timeframe")} *
                 </option>
                 <option value="Immediately (1-3 months)">
                   {t("landing.timeframes.immediate", "Immediately (1-3 months)")}
@@ -159,19 +162,20 @@ export default function LandingLeadFields({
         <div>
           {showLabels && (
             <label className="mb-1.5 block text-[12px] font-semibold text-[#202326]">
-              {locale === "ar" ? "ملاحظات إضافية (اختياري)" : "Notes (Optional)"}
+              {locale === "ar" ? "ملاحظات *" : "Notes *"}
             </label>
           )}
           <div className="relative">
             <FiMessageSquare className="pointer-events-none absolute top-3.5 start-3.5 h-4 w-4 text-[#65706B]" />
             <textarea
               rows={2}
+              required
               value={notes || ""}
               onChange={(e) => onNotesChange(e.target.value)}
               placeholder={
                 locale === "ar"
-                  ? "اكتب أي تفاصيل أو وقت مناسب للتواصل..."
-                  : "Preferred unit type, area, or best time to call..."
+                  ? "اكتب تفاصيل العقار المطلوب أو الوقت المناسب للتواصل *"
+                  : "Preferred unit type, area, or best time to call *"
               }
               className={`w-full rounded-xl border border-[#D0D9EA] ${surfaceClassName} py-2.5 ps-10 pe-3.5 text-[14px] text-[#202326] placeholder:text-[#8B9590] shadow-2xs transition-all duration-200 outline-none focus:border-[#2B5FA6] focus:bg-white focus:ring-3 focus:ring-[#2B5FA6]/12`}
             />

@@ -110,7 +110,7 @@ export default function LandingFeaturedSection() {
       ref={sectionRef}
       id="featured"
       dir={direction}
-      className="bg-[#F9F7F4] py-12 sm:py-16 lg:py-20"
+      className="bg-[#F9F7F4] pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-12 lg:pb-16"
     >
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
         <motion.div

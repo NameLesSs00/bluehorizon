@@ -18,12 +18,16 @@ export default function LandingBottomCtaSection() {
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [budget, setBudget] = useState("");
+  const [timeframe, setTimeframe] = useState("");
   const [notes, setNotes] = useState("");
   const [sent, setSent] = useState(false);
 
   const leadMutation = useLandingLeadMutation(() => {
     setName("");
     setPhone("");
+    setBudget("");
+    setTimeframe("");
     setNotes("");
     setSent(true);
   });
@@ -43,6 +47,8 @@ export default function LandingBottomCtaSection() {
     leadMutation.mutate({
       name,
       phone,
+      budget: budget || undefined,
+      timeframe: timeframe || undefined,
       notes: notes || undefined,
       sourceSection: "bottom_callback_form",
       locale,
@@ -121,6 +127,10 @@ export default function LandingBottomCtaSection() {
                     phone={phone}
                     onNameChange={setName}
                     onPhoneChange={setPhone}
+                    budget={budget}
+                    onBudgetChange={setBudget}
+                    timeframe={timeframe}
+                    onTimeframeChange={setTimeframe}
                     notes={notes}
                     onNotesChange={setNotes}
                     twoColumnsOnSm
