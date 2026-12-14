@@ -40,7 +40,7 @@ export default function LandingFeaturedSection() {
     Language: locale,
     Currency: currentCurrency,
     PageNumber: 1,
-    PageSize: 4,
+    PageSize: 100,
     IsLandingPage: true,
   });
 
