@@ -18,8 +18,6 @@ import LandingProjectCard, {
 } from "./LandingProjectCard";
 import ProjectEnquiryModal from "./ProjectEnquiryModal";
 
-type FilterTab = "all" | PriceSegment;
-
 export default function LandingFeaturedSection() {
   const { t, locale, direction } = useTranslation();
   const currentCurrency = useCurrencyStore((state) => state.currentCurrency);
@@ -29,7 +27,6 @@ export default function LandingFeaturedSection() {
   const carouselX = useMotionValue(0);
   const inView = useInView(sectionRef, { once: true, amount: 0.1 });
 
-  const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [dragConstraints, setDragConstraints] = useState({ left: 0, right: 0 });
   const [selectedProject, setSelectedProject] = useState<{
     project: ProjectItem;
@@ -44,28 +41,19 @@ export default function LandingFeaturedSection() {
     IsLandingPage: true,
   });
 
-  const segmentedProjects = useMemo(() => {
-    const items = (projectsData?.items ?? [])
-      .filter((project) => project.isLandingPage === true)
-      .slice(0, 4);
+  const displayedProjects = useMemo(() => {
+    const items = (projectsData?.items ?? []).filter(
+      (project) => project.isLandingPage === true
+    );
     return items.map((project) => ({
       project,
       segment: classifyProjectSegment(project),
     }));
   }, [projectsData?.items]);
 
-  const displayedProjects = useMemo(() => {
-    if (activeTab === "all") {
-      return segmentedProjects;
-    }
-    return segmentedProjects
-      .filter((x) => x.segment === activeTab)
-      .slice(0, 4);
-  }, [activeTab, segmentedProjects]);
-
   useEffect(() => {
     carouselX.set(0);
-  }, [activeTab, carouselX]);
+  }, [carouselX, displayedProjects.length]);
 
   useEffect(() => {
     const viewport = carouselRef.current;
@@ -84,7 +72,7 @@ export default function LandingFeaturedSection() {
     observer.observe(track);
 
     return () => observer.disconnect();
-  }, [activeTab, carouselX, displayedProjects]);
+  }, [carouselX, displayedProjects]);
 
   function scrollCarousel(direction: -1 | 1) {
     const viewport = carouselRef.current;
@@ -97,13 +85,6 @@ export default function LandingFeaturedSection() {
     );
     animate(carouselX, target, { type: "spring", stiffness: 280, damping: 32 });
   }
-
-  const tabs: Array<{ id: FilterTab; label: string }> = [
-    { id: "all", label: t("landing.featured.tabs.all", "All Segments") },
-    { id: "standard", label: t("landing.featured.tiers.standard", "Standard") },
-    { id: "mid", label: t("landing.featured.tiers.mid", "Mid-Range") },
-    { id: "premium", label: t("landing.featured.tiers.premium", "Premium") },
-  ];
 
   return (
     <section
@@ -146,23 +127,6 @@ export default function LandingFeaturedSection() {
               )}
             </motion.p>
           </div>
-
-          <motion.div variants={headerItemVariants} className="flex flex-wrap gap-2">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-200 ${
-                  activeTab === tab.id
-                    ? "bg-[#1B3A6B] text-white shadow-xs"
-                    : "border border-[#D0D9EA] bg-white text-[#202326] hover:bg-[#E5ECF6]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </motion.div>
         </motion.div>
 
         {isLoading ? (
@@ -215,7 +179,7 @@ export default function LandingFeaturedSection() {
               >
                 {displayedProjects.map(({ project, segment }, idx) => (
                   <motion.div
-                    key={`${activeTab}-${project.id}`}
+                    key={project.id}
                     custom={idx}
                     variants={cardGridItemVariants}
                     initial="hidden"

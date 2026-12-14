@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { permanentRedirect, redirect } from "next/navigation";
 import StandaloneDetailsPage from "@/components/UserComp/Standalone/StandaloneDetails/StandaloneDetailsPage";
 import { resolveStandaloneUnitByNameOrId } from "@/clientApi/resolversApi";
 import { buildPageMetadata } from "@/shared/utils/seoMetadata";
 import { buildRealEstateJsonLd } from "@/shared/utils/jsonLd";
-import { toUrlSlug } from "@/shared/utils/slug";
+import { getCanonicalRedirectPath, toUrlSlug } from "@/shared/utils/slug";
 
 interface PageProps {
   params: Promise<{ id: string; locale: string }>;
@@ -34,6 +35,21 @@ export default async function Page({ params }: PageProps) {
   const { id, locale } = await params;
   const unit = await resolveStandaloneUnitByNameOrId(id, locale, "USD");
   const unitId = unit?.id || parseInt(id, 10) || 0;
+
+  if (unit) {
+    const canonical = getCanonicalRedirectPath({
+      rawParam: id,
+      entityName: unit.name,
+      entityId: unit.id,
+      locale,
+      sectionPath: "/second-hand",
+    });
+    if (canonical) {
+      if (canonical.isPermanent) permanentRedirect(canonical.path);
+      redirect(canonical.path);
+    }
+  }
+
   const slug = toUrlSlug(unit?.name, unitId || id);
 
   const priceUsd =

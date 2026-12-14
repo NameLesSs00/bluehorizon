@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { permanentRedirect, redirect } from "next/navigation";
 import BlogDetailsPage from "@/components/UserComp/Blogs/BlogDetails/BlogDetailsPage";
 import { resolveBlogByNameOrId } from "@/clientApi/resolversApi";
 import { buildPageMetadata } from "@/shared/utils/seoMetadata";
 import { buildArticleJsonLd } from "@/shared/utils/jsonLd";
-import { toUrlSlug } from "@/shared/utils/slug";
+import { getCanonicalRedirectPath, toUrlSlug } from "@/shared/utils/slug";
 
 interface PageProps {
   params: Promise<{ name: string; locale: string }>;
@@ -33,6 +34,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function Page({ params }: PageProps) {
   const { name, locale } = await params;
   const blog = await resolveBlogByNameOrId(name, locale);
+
+  if (blog) {
+    const canonical = getCanonicalRedirectPath({
+      rawParam: name,
+      entityName: blog.title,
+      entityId: blog.id,
+      locale,
+      sectionPath: "/blogs",
+    });
+    if (canonical) {
+      if (canonical.isPermanent) permanentRedirect(canonical.path);
+      redirect(canonical.path);
+    }
+  }
+
   const slug = toUrlSlug(blog?.title, blog?.id || name);
 
   const schemaJsonLd = blog

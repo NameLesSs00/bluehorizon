@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { permanentRedirect, redirect } from "next/navigation";
 import UnitDetailsPage from "@/components/UserComp/Units/UnitDetailsPage";
 import { resolveUnitByNameOrId } from "@/clientApi/resolversApi";
 import { buildPageMetadata } from "@/shared/utils/seoMetadata";
 import { buildRealEstateJsonLd } from "@/shared/utils/jsonLd";
-import { toUrlSlug } from "@/shared/utils/slug";
+import { getCanonicalRedirectPath, toUrlSlug } from "@/shared/utils/slug";
 import type { PrimaryUnitItem } from "@/models/primaryUnit";
 import type { ResaleItem } from "@/models/resale";
 
@@ -52,6 +53,22 @@ export default async function Page({ params, searchParams }: PageProps) {
   const unitType = type === "resale" ? "resale" : "primary";
   const unit = await resolveUnitByNameOrId(id, unitType, locale, "USD");
   const unitId = unit?.id || parseInt(id, 10) || 0;
+
+  if (unit) {
+    const canonical = getCanonicalRedirectPath({
+      rawParam: id,
+      entityName: unit.name,
+      entityId: unit.id,
+      locale,
+      sectionPath: "/properties",
+      queryString: `type=${unitType}`,
+    });
+    if (canonical) {
+      if (canonical.isPermanent) permanentRedirect(canonical.path);
+      redirect(canonical.path);
+    }
+  }
+
   const slug = toUrlSlug(unit?.name, unitId || id);
 
   const priceUsd =

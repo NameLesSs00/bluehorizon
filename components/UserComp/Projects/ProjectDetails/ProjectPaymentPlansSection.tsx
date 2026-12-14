@@ -44,11 +44,15 @@ export default function ProjectPaymentPlansSection({
 
   const apiPlans: PaymentPlanDisplayItem[] = (plansData?.items || []).map(
     (item, idx) => {
-      const downPaymentVal = item.downPayment?.usd
-        ? `$ ${item.downPayment.usd.toLocaleString("en-US")}`
-        : item.downPayment?.egp
-        ? `EGP ${item.downPayment.egp.toLocaleString("en-US")}`
-        : "—";
+      const rawDownPayment =
+        item.downPayment?.usd ??
+        item.downPayment?.eur ??
+        item.downPayment?.gbp ??
+        item.downPayment?.egp;
+      const downPaymentVal =
+        rawDownPayment && rawDownPayment > 0
+          ? `${Number(rawDownPayment).toLocaleString("en-US")}%`
+          : "—";
 
       let installmentText = t("projects.details.flexible");
       if (item.installmentYears) {

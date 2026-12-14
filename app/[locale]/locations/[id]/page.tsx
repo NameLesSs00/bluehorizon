@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { permanentRedirect, redirect } from "next/navigation";
 import LocationDetailsPage from "@/components/UserComp/Locations/LocationDetails/LocationDetailsPage";
 import { resolveRentalLocationByNameOrId } from "@/clientApi/resolversApi";
 import { buildPageMetadata } from "@/shared/utils/seoMetadata";
 import { buildBreadcrumbJsonLd } from "@/shared/utils/jsonLd";
-import { toUrlSlug } from "@/shared/utils/slug";
+import { getCanonicalRedirectPath, toUrlSlug } from "@/shared/utils/slug";
 
 interface PageProps {
   params: Promise<{ id: string; locale: string }>;
@@ -34,6 +35,21 @@ export default async function Page({ params }: PageProps) {
   const { id, locale } = await params;
   const location = await resolveRentalLocationByNameOrId(id, locale);
   const locationId = location?.id || parseInt(id, 10) || 0;
+
+  if (location) {
+    const canonical = getCanonicalRedirectPath({
+      rawParam: id,
+      entityName: location.name,
+      entityId: location.id,
+      locale,
+      sectionPath: "/locations",
+    });
+    if (canonical) {
+      if (canonical.isPermanent) permanentRedirect(canonical.path);
+      redirect(canonical.path);
+    }
+  }
+
   const slug = toUrlSlug(location?.name, locationId || id);
 
   const breadcrumbs = [

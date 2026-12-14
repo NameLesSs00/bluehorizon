@@ -77,3 +77,63 @@ export function parseNumericId(routeParam?: string | null): number | null {
   }
   return null;
 }
+
+function safeDecode(val: string): string {
+  try {
+    return decodeURIComponent(val);
+  } catch {
+    return val;
+  }
+}
+
+/**
+ * Returns true if the current route param already matches the canonical slug
+ * (handling both percent-encoded and decoded Unicode slugs safely).
+ */
+export function isCanonicalSlugMatch(
+  rawParam: string,
+  canonicalSlug: string
+): boolean {
+  if (!canonicalSlug) return true;
+  const decodedParam = safeDecode(rawParam).trim().toLowerCase();
+  const decodedCanonical = safeDecode(canonicalSlug).trim().toLowerCase();
+  return decodedParam === decodedCanonical;
+}
+
+/**
+ * Returns the canonical redirect path if the route param is a numeric ID
+ * or does not match the localized entity slug; otherwise returns null.
+ */
+export function getCanonicalRedirectPath(options: {
+  rawParam: string;
+  entityName?: string | null;
+  entityId?: number | string | null;
+  locale: string;
+  sectionPath: string;
+  queryString?: string;
+}): { path: string; isPermanent: boolean } | null {
+  const { rawParam, entityName, entityId, locale, sectionPath, queryString } =
+    options;
+  if (!entityName || !entityName.trim()) return null;
+
+  const canonicalSlug = toUrlSlug(entityName, entityId ?? undefined);
+  if (!canonicalSlug || parseNumericId(canonicalSlug) !== null) return null;
+
+  if (isCanonicalSlugMatch(rawParam, canonicalSlug)) {
+    return null;
+  }
+
+  const normalizedSection = sectionPath.startsWith("/")
+    ? sectionPath
+    : `/${sectionPath}`;
+  const qs = queryString
+    ? queryString.startsWith("?")
+      ? queryString
+      : `?${queryString}`
+    : "";
+
+  return {
+    path: `/${locale}${normalizedSection}/${canonicalSlug}${qs}`,
+    isPermanent: parseNumericId(rawParam) !== null,
+  };
+}

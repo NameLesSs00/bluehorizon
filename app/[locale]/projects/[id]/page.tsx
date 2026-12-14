@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { permanentRedirect, redirect } from "next/navigation";
 import ProjectDetailsPage from "@/components/UserComp/Projects/ProjectDetails/ProjectDetailsPage";
 import { resolveProjectByNameOrId } from "@/clientApi/resolversApi";
 import { buildPageMetadata } from "@/shared/utils/seoMetadata";
 import { buildRealEstateJsonLd } from "@/shared/utils/jsonLd";
-import { toUrlSlug } from "@/shared/utils/slug";
+import { getCanonicalRedirectPath, toUrlSlug } from "@/shared/utils/slug";
 
 interface PageProps {
   params: Promise<{ id: string; locale: string }>;
@@ -33,6 +34,21 @@ export default async function Page({ params }: PageProps) {
   const { id, locale } = await params;
   const project = await resolveProjectByNameOrId(id, locale);
   const projectId = project?.id || parseInt(id, 10) || 0;
+
+  if (project) {
+    const canonical = getCanonicalRedirectPath({
+      rawParam: id,
+      entityName: project.name,
+      entityId: project.id,
+      locale,
+      sectionPath: "/projects",
+    });
+    if (canonical) {
+      if (canonical.isPermanent) permanentRedirect(canonical.path);
+      redirect(canonical.path);
+    }
+  }
+
   const slug = toUrlSlug(project?.name, projectId || id);
 
   const schemaJsonLd = project

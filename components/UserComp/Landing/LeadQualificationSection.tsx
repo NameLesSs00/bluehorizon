@@ -35,11 +35,18 @@ export default function LeadQualificationSection() {
   const { data: projectsData } = usePublicProjectsQuery({
     Language: locale,
     Currency: currentCurrency,
+    IsLandingPage: true,
     PageNumber: 1,
-    PageSize: 30,
+    PageSize: 100,
   });
 
-  const projects = projectsData?.items ?? [];
+  const projects = useMemo(
+    () =>
+      (projectsData?.items ?? []).filter(
+        (project) => project.isLandingPage === true
+      ),
+    [projectsData?.items]
+  );
   const brackets = useMemo(
     () => buildBudgetBrackets(projects, currentCurrency),
     [projects, currentCurrency]

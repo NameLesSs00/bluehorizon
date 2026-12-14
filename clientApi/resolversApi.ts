@@ -215,12 +215,38 @@ export async function resolveUnitByNameOrId(
       const full = await getResaleById(matched.id, language, currency);
       return full.data || matched;
     }
+    for (const altLang of FALLBACK_LANGS) {
+      if (altLang === language) continue;
+      try {
+        const altRes = await getResales({ Language: altLang, Currency: currency, PageNumber: 1, PageSize: 100 });
+        const altMatched = altRes.items?.find((u: ResaleItem) => matchesSlugOrName(u.name, str));
+        if (altMatched?.id) {
+          const full = await getResaleById(altMatched.id, language, currency);
+          return full.data || altMatched;
+        }
+      } catch {
+        // Continue to next fallback language
+      }
+    }
   } else {
     const res = await getPrimaryUnits({ Language: language, Currency: currency, PageNumber: 1, PageSize: 100 });
     const matched = res.items?.find((u: PrimaryUnitItem) => matchesSlugOrName(u.name, str));
     if (matched?.id) {
       const full = await getPrimaryUnitById(matched.id, language, currency);
       return full.data || matched;
+    }
+    for (const altLang of FALLBACK_LANGS) {
+      if (altLang === language) continue;
+      try {
+        const altRes = await getPrimaryUnits({ Language: altLang, Currency: currency, PageNumber: 1, PageSize: 100 });
+        const altMatched = altRes.items?.find((u: PrimaryUnitItem) => matchesSlugOrName(u.name, str));
+        if (altMatched?.id) {
+          const full = await getPrimaryUnitById(altMatched.id, language, currency);
+          return full.data || altMatched;
+        }
+      } catch {
+        // Continue to next fallback language
+      }
     }
   }
   return null;
@@ -231,17 +257,19 @@ export async function resolveBlogByNameOrId(
   language: string = "en"
 ): Promise<BlogItem | null> {
   const numericId = typeof nameOrId === "number" ? nameOrId : parseNumericId(nameOrId);
+  const primaryRes = await getBlogs({ Language: language, PageNumber: 1, PageSize: 100 });
+
   if (numericId) {
+    const localized = primaryRes.items?.find((b) => b.id === numericId);
+    if (localized) return localized;
     const res = await getBlogById(numericId);
     return res.data || null;
   }
 
   const str = String(nameOrId);
-  const primaryRes = await getBlogs({ Language: language, PageNumber: 1, PageSize: 100 });
   const matched = primaryRes.items?.find((b) => matchesSlugOrName(b.title, str));
-  if (matched?.id) {
-    const full = await getBlogById(matched.id);
-    return full.data || matched;
+  if (matched) {
+    return matched;
   }
 
   for (const altLang of FALLBACK_LANGS) {
@@ -250,6 +278,8 @@ export async function resolveBlogByNameOrId(
       const altRes = await getBlogs({ Language: altLang, PageNumber: 1, PageSize: 100 });
       const altMatched = altRes.items?.find((b) => matchesSlugOrName(b.title, str));
       if (altMatched?.id) {
+        const localized = primaryRes.items?.find((b) => b.id === altMatched.id);
+        if (localized) return localized;
         const full = await getBlogById(altMatched.id);
         return full.data || altMatched;
       }

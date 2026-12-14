@@ -30,12 +30,16 @@ export default function CatalogueConversionSection() {
   const { data: projectsData } = usePublicProjectsQuery({
     Language: locale,
     Currency: currentCurrency,
+    IsLandingPage: true,
     PageNumber: 1,
     PageSize: 100,
   });
 
+  const landingItems = (projectsData?.items ?? []).filter(
+    (project) => project.isLandingPage === true
+  );
   const seenImages = new Set<string>();
-  const previewProjects = (projectsData?.items ?? [])
+  const previewProjects = landingItems
     .filter((project) => {
       const imageUrl = project.imageUrls?.[0];
       if (!imageUrl || seenImages.has(imageUrl)) return false;
@@ -43,7 +47,7 @@ export default function CatalogueConversionSection() {
       return true;
     })
     .slice(0, 3);
-  const totalProjects = projectsData?.totalCount ?? previewProjects.length;
+  const totalProjects = landingItems.length;
 
   const leadMutation = useLandingLeadMutation(() => {
     setName("");

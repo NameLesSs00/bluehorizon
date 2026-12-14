@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getHeroesServer } from "@/clientApi/heroesServerApi";
 import LandingPage from "@/components/UserComp/Landing/LandingPage";
 import { buildPageMetadata } from "@/shared/utils/seoMetadata";
 
@@ -45,7 +44,5 @@ export default async function Page({ params }: PageProps) {
     notFound();
   }
 
-  const initialHeroes = await getHeroesServer(locale);
-
-  return <LandingPage initialHeroes={initialHeroes} />;
+  return <LandingPage />;
 }
