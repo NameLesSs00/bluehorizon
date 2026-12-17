@@ -3,7 +3,7 @@
 import { FormEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
-import { FiExternalLink, FiSend } from "react-icons/fi";
+import { FiArrowUp, FiSend } from "react-icons/fi";
 import { toast } from "sonner";
 import TrackedWhatsAppButton from "@/components/UserComp/Common/TrackedWhatsAppButton";
 import { useTranslation } from "@/features/i18n/useTranslation";
@@ -171,15 +171,16 @@ export default function LandingBottomCtaSection() {
           </p>
 
           <Link
-            href={`/${locale}`}
+            href={`/${locale}/landing-page`}
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="inline-flex items-center gap-1.5 font-semibold text-[#1B3A6B] transition-colors hover:text-[#2B5FA6]"
           >
             <span>
               {locale === "ar"
-                ? "زيارة موقع بلو هورايزون الرئيسي"
-                : "Visit Blue Horizon Main Website"}
+                ? "العودة لأعلى صفحة الهبوط"
+                : "Back to Top of Offers"}
             </span>
-            <FiExternalLink className="h-3.5 w-3.5" />
+            <FiArrowUp className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>

@@ -8,7 +8,7 @@ import { useTranslation } from "@/features/i18n/useTranslation";
 import { useLandingLeadMutation } from "@/features/leads/useLandingLeadMutation";
 import { ProjectItem } from "@/models/project";
 import LandingLeadFields from "./LandingLeadFields";
-import { PriceSegment } from "./LandingProjectCard";
+import { PriceSegment } from "./landingProjectHelpers";
 
 interface ProjectEnquiryModalProps {
   isOpen: boolean;

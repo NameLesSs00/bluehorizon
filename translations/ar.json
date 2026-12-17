@@ -1030,10 +1030,10 @@
       "nameLabel": "الاسم *",
       "namePlaceholder": "الاسم الكامل",
       "phoneLabel": "رقم الهاتف / واتساب *",
-      "budgetLabel": "الميزانية المتوقعة (اختياري)",
-      "selectBudget": "اختر نطاق الميزانية",
-      "timeframeLabel": "موعد الشراء المتوقع",
-      "selectTimeframe": "اختر الموعد",
+      "budgetLabel": "الميزانية المتوقعة *",
+      "selectBudget": "اختر نطاق الميزانية *",
+      "timeframeLabel": "موعد الشراء المتوقع *",
+      "selectTimeframe": "اختر الموعد *",
       "namePhoneRequired": "يرجى إدخال الاسم ورقم الهاتف أو الواتساب.",
       "submitting": "جاري الإرسال...",
       "thankYouTitle": "شكراً لك! تم استلام طلبك.",
@@ -1094,12 +1094,20 @@
       "installmentHighlight": "تقسيط بدون فوائد",
       "verifiedTitle": "عقود موثوقة من المطور",
       "enquireBtn": "احصل على خطة السداد والتفاصيل",
+      "viewProjectDetails": "عرض تفاصيل المشروع",
       "viewFullProject": "عرض صفحة المشروع الكاملة"
     },
     "modal": {
       "eyebrow": "استفسار عن المشروع",
       "subtitle": "احصل على أحدث الوحدات المتاحة والمخططات وجدول الأقساط.",
       "submit": "اطلب خطة السداد"
+    },
+    "detailsModal": {
+      "overview": "عن المشروع",
+      "paymentPlans": "خطط السداد",
+      "facilities": "المرافق والخدمات",
+      "delivery": "الاستلام",
+      "enquireHeading": "اطلب الأسعار وخطط السداد"
     },
     "catalogue": {
       "eyebrow": "كتالوج العقارات الكامل",

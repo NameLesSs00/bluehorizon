@@ -2,49 +2,33 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { FiArrowRight, FiCalendar, FiMapPin } from "react-icons/fi";
 import { fetchPaymentPlans } from "@/clientApi/paymentPlansApi";
 import { getFullProjectImageUrl } from "@/clientApi/projectsApi";
 import { useCurrencyStore } from "@/features/currency/useCurrencyStore";
 import { useTranslation } from "@/features/i18n/useTranslation";
-import { PaymentPlanItem } from "@/models/paymentPlan";
 import { ProjectItem } from "@/models/project";
-import { toUrlSlug } from "@/shared/utils/slug";
-
-export type PriceSegment = "standard" | "mid" | "premium";
-
-export function classifyProjectSegment(item: ProjectItem): PriceSegment {
-  const usdPrice =
-    item.prices?.find((p) => p.currency?.toUpperCase() === "USD")?.minimumPrice ??
-    item.prices?.[0]?.minimumPrice ??
-    0;
-
-  if (usdPrice > 0 && usdPrice < 75000) return "standard";
-  if (usdPrice >= 75000 && usdPrice <= 150000) return "mid";
-  if (usdPrice > 150000) return "premium";
-  return item.isFeature ? "premium" : "mid";
-}
-
-function formatDownPayment(plan: PaymentPlanItem): string {
-  const dp = plan.downPayment;
-  if (!dp) return "";
-  const val = dp.usd ?? dp.eur ?? dp.gbp ?? dp.egp;
-  if (!val || val <= 0) return "";
-  return `${Number(val).toLocaleString("en-US")}%`;
-}
+import {
+  formatDownPayment,
+  formatPaymentPlanDuration,
+  formatProjectPriceDisplay,
+  getPaymentPlanTypeLabel,
+  PriceSegment,
+} from "./landingProjectHelpers";
 
 interface LandingProjectCardProps {
   project: ProjectItem;
   segment: PriceSegment;
   onEnquire: (project: ProjectItem, segment: PriceSegment) => void;
+  onViewDetails: (project: ProjectItem, segment: PriceSegment) => void;
 }
 
 export default function LandingProjectCard({
   project,
   segment,
   onEnquire,
+  onViewDetails,
 }: LandingProjectCardProps) {
   const { t, locale, direction } = useTranslation();
   const currentCurrency = useCurrencyStore((state) => state.currentCurrency);
@@ -58,8 +42,7 @@ export default function LandingProjectCard({
       ? project.imageUrls.slice(0, 4).map((url) => getFullProjectImageUrl(url))
       : ["/HomePage/hero/homeImage.jpg"];
 
-  const activeImageSrc =
-    galleryImages[selectedImageIdx] || galleryImages[0];
+  const activeImageSrc = galleryImages[selectedImageIdx] || galleryImages[0];
 
   const { data: plansData } = useQuery({
     queryKey: ["payment-plans", "public", project.id],
@@ -75,20 +58,12 @@ export default function LandingProjectCard({
 
   const paymentPlans = plansData?.items ?? [];
 
-  const matchedPrice =
-    project.prices?.find(
-      (p) => p.currency?.toUpperCase() === currentCurrency.toUpperCase()
-    ) || project.prices?.[0];
-
-  let priceDisplay = t("landing.featured.priceOnRequest", "Price on request");
-  if (matchedPrice?.minimumPrice) {
-    const code = (matchedPrice.currency || currentCurrency).toUpperCase();
-    const symbol =
-      code === "USD" ? "$" : code === "EUR" ? "€" : code === "GBP" ? "£" : `${code} `;
-    priceDisplay = `${t("landing.featured.from", "From")} ${symbol}${Number(
-      matchedPrice.minimumPrice
-    ).toLocaleString("en-US")}`;
-  }
+  const priceDisplay = formatProjectPriceDisplay(
+    project,
+    currentCurrency,
+    t("landing.featured.from", "From"),
+    t("landing.featured.priceOnRequest", "Price on request")
+  );
 
   const landingBadgeLabel = isAr
     ? t("landing.featured.exclusiveBadge", "عرض حصري")
@@ -98,7 +73,6 @@ export default function LandingProjectCard({
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[18px] border border-[#E2E8F3] bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-      {/* Main Cover Image */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F9F7F4]">
         <Image
           src={activeImageSrc}
@@ -115,7 +89,6 @@ export default function LandingProjectCard({
         </div>
       </div>
 
-      {/* Project Thumbnails Under Main Image */}
       {galleryImages.length > 1 && (
         <div className="grid grid-cols-4 gap-2 border-b border-[#E2E8F3] bg-[#F9F7F4] px-3 py-2">
           {galleryImages.map((imgUrl, idx) => (
@@ -164,7 +137,6 @@ export default function LandingProjectCard({
           </span>
         </div>
 
-        {/* Payment Plans Block */}
         <div className="mt-2.5 rounded-xl border border-[#E2E8F3] bg-[#F9F7F4] p-2.5">
           <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#B8963E]">
             <FiCalendar className="h-3 w-3" />
@@ -178,37 +150,18 @@ export default function LandingProjectCard({
             >
               {paymentPlans.map((plan) => {
                 const dp = formatDownPayment(plan);
-                const duration = plan.installmentYears
-                  ? isAr
-                    ? `${plan.installmentYears} سنوات`
-                    : `${plan.installmentYears} ${plan.installmentYears === 1 ? "Year" : "Years"}`
-                  : plan.installmentMonths
-                    ? isAr
-                      ? `${plan.installmentMonths} شهر`
-                      : `${plan.installmentMonths} Months`
-                    : isAr
-                      ? "تقسيط مرن"
-                      : "Flexible";
-
-                const typeLabel =
-                  plan.paymentType === "Cash"
-                    ? isAr
-                      ? "كاش"
-                      : "Cash"
-                    : isAr
-                      ? "تقسيط"
-                      : "Installment";
-
                 return (
                   <div
                     key={plan.id}
                     className="flex flex-wrap items-center justify-between gap-1 rounded-lg bg-white px-2.5 py-1 text-[11.5px]"
                   >
                     <span className="font-semibold text-[#1B3A6B]">
-                      {typeLabel}
+                      {getPaymentPlanTypeLabel(plan, isAr)}
                       {dp ? ` • ${isAr ? "مقدم" : "Down"} ${dp}` : ""}
                     </span>
-                    <span className="font-medium text-[#65706B]">{duration}</span>
+                    <span className="font-medium text-[#65706B]">
+                      {formatPaymentPlanDuration(plan, isAr)}
+                    </span>
                   </div>
                 );
               })}
@@ -236,23 +189,24 @@ export default function LandingProjectCard({
           </div>
         )}
 
-        <div className="mt-auto pt-3.5 flex flex-col gap-2">
-          <Link
-            href={`/${locale}/projects/${toUrlSlug(project.name, project.id)}`}
-            className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#1B3A6B] px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#2B5FA6]"
-          >
-            <span>
-              {t("landing.featured.viewFullProject", "View Full Project Page")}
-            </span>
-            <FiArrowRight className={`h-3.5 w-3.5 ${isRtl ? "rotate-180" : ""}`} />
-          </Link>
-
+        <div className="mt-auto flex flex-col gap-2 pt-3.5">
           <button
             type="button"
             onClick={() => onEnquire(project, segment)}
+            className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#1B3A6B] px-4 py-2 text-[13px] font-semibold text-white shadow-xs transition-colors hover:bg-[#2B5FA6]"
+          >
+            <span>
+              {t("landing.featured.enquireBtn", "Get Payment Plan & Details")}
+            </span>
+            <FiArrowRight className={`h-3.5 w-3.5 ${isRtl ? "rotate-180" : ""}`} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onViewDetails(project, segment)}
             className="inline-flex min-h-[36px] w-full items-center justify-center rounded-xl border border-[#B8963E] bg-[#F9F7F4] px-4 py-1.5 text-[12.5px] font-semibold text-[#1B3A6B] transition-colors hover:bg-[#B8963E] hover:text-white"
           >
-            {t("landing.featured.enquireBtn", "Enquire & Get Payment Plan")}
+            {t("landing.featured.viewProjectDetails", "View Project Details")}
           </button>
         </div>
       </div>

@@ -23,13 +23,23 @@ export default function LandingNavbar() {
       ? "مرحباً، أرغب في معرفة المزيد عن عروض عقارات الغردقة المتاحة."
       : "Hello, I would like to learn more about your current Hurghada property offers.";
 
+  function handleLogoClick() {
+    setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   return (
     <header
       dir={direction}
       className="sticky top-0 z-40 w-full border-b border-[#E2E8F3] bg-white/95 backdrop-blur-md"
     >
       <div className="mx-auto flex h-[78px] max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex shrink-0 items-center">
+        <button
+          type="button"
+          onClick={handleLogoClick}
+          aria-label={locale === "ar" ? "العودة إلى الأعلى" : "Back to top"}
+          className="flex shrink-0 cursor-pointer items-center focus:outline-none"
+        >
           <div className="relative h-13 w-44 sm:h-14 sm:w-52">
             <Image
               src="/logo.svg"
@@ -39,7 +49,7 @@ export default function LandingNavbar() {
               className="object-contain"
             />
           </div>
-        </div>
+        </button>
 
         <nav className="hidden items-center gap-7 lg:flex">
           {navItems.map((item) => (

@@ -71,7 +71,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable} overflow-x-clip`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${manrope.variable} overflow-x-clip`}
+    >
       <body className="font-sans antialiased overflow-x-clip min-h-screen">
         <QueryProvider>
           {children}

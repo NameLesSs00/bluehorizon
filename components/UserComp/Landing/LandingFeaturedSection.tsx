@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { animate, motion, useInView, useMotionValue } from "framer-motion";
+import { animate, motion, useInView, useMotionValue, useMotionValueEvent } from "framer-motion";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { useCurrencyStore } from "@/features/currency/useCurrencyStore";
 import { useTranslation } from "@/features/i18n/useTranslation";
@@ -12,10 +12,9 @@ import {
   headerContainerVariants,
   headerItemVariants,
 } from "@/shared/utils/motionPresets";
-import LandingProjectCard, {
-  classifyProjectSegment,
-  PriceSegment,
-} from "./LandingProjectCard";
+import LandingProjectCard from "./LandingProjectCard";
+import LandingProjectDetailsModal from "./LandingProjectDetailsModal";
+import { classifyProjectSegment, PriceSegment } from "./landingProjectHelpers";
 import ProjectEnquiryModal from "./ProjectEnquiryModal";
 
 export default function LandingFeaturedSection() {
@@ -28,7 +27,16 @@ export default function LandingFeaturedSection() {
   const inView = useInView(sectionRef, { once: true, amount: 0.1 });
 
   const [dragConstraints, setDragConstraints] = useState({ left: 0, right: 0 });
-  const [selectedProject, setSelectedProject] = useState<{
+  const [hasMorePrev, setHasMorePrev] = useState(false);
+  const [hasMoreNext, setHasMoreNext] = useState(false);
+  const dragLeftRef = useRef(0);
+  const hasPeekedRef = useRef(false);
+  const peekControlsRef = useRef<ReturnType<typeof animate> | null>(null);
+  const [enquiryTarget, setEnquiryTarget] = useState<{
+    project: ProjectItem;
+    segment: PriceSegment;
+  } | null>(null);
+  const [detailsTarget, setDetailsTarget] = useState<{
     project: ProjectItem;
     segment: PriceSegment;
   } | null>(null);
@@ -51,8 +59,16 @@ export default function LandingFeaturedSection() {
     }));
   }, [projectsData?.items]);
 
+  useMotionValueEvent(carouselX, "change", (latest) => {
+    const minLeft = dragLeftRef.current;
+    setHasMorePrev(latest < -4);
+    setHasMoreNext(minLeft < -4 && latest > minLeft + 4);
+  });
+
   useEffect(() => {
     carouselX.set(0);
+    setHasMorePrev(false);
+    hasPeekedRef.current = false;
   }, [carouselX, displayedProjects.length]);
 
   useEffect(() => {
@@ -62,8 +78,12 @@ export default function LandingFeaturedSection() {
 
     const updateDragBounds = () => {
       const left = Math.min(0, viewport.clientWidth - track.scrollWidth);
+      const clampedX = Math.max(left, Math.min(0, carouselX.get()));
+      dragLeftRef.current = left;
       setDragConstraints({ left, right: 0 });
-      carouselX.set(Math.max(left, Math.min(0, carouselX.get())));
+      carouselX.set(clampedX);
+      setHasMorePrev(clampedX < -4);
+      setHasMoreNext(left < -4 && clampedX > left + 4);
     };
 
     updateDragBounds();
@@ -74,7 +94,43 @@ export default function LandingFeaturedSection() {
     return () => observer.disconnect();
   }, [carouselX, displayedProjects]);
 
+  useEffect(() => {
+    if (!inView || isLoading || displayedProjects.length <= 1 || hasPeekedRef.current) return;
+
+    const startTimer = setTimeout(() => {
+      const minLeft = dragLeftRef.current;
+      const firstCard = carouselTrackRef.current?.firstElementChild;
+      if (minLeft >= -4 || !(firstCard instanceof HTMLElement)) return;
+
+      hasPeekedRef.current = true;
+      const step = firstCard.getBoundingClientRect().width + 24;
+      const peekTarget = Math.max(minLeft, -Math.round(step * 0.45));
+
+      peekControlsRef.current = animate(carouselX, [0, peekTarget, peekTarget, 0], {
+        duration: 1.9,
+        times: [0, 0.36, 0.54, 1],
+        ease: "easeInOut",
+      });
+    }, 550);
+
+    return () => {
+      clearTimeout(startTimer);
+    };
+  }, [inView, isLoading, displayedProjects.length, carouselX]);
+
+  useEffect(() => {
+    return () => {
+      peekControlsRef.current?.stop();
+    };
+  }, []);
+
+  function stopPeekAnimation() {
+    peekControlsRef.current?.stop();
+    peekControlsRef.current = null;
+  }
+
   function scrollCarousel(direction: -1 | 1) {
+    stopPeekAnimation();
     const viewport = carouselRef.current;
     const firstCard = carouselTrackRef.current?.firstElementChild;
     if (!(viewport instanceof HTMLElement) || !(firstCard instanceof HTMLElement)) return;
@@ -151,17 +207,23 @@ export default function LandingFeaturedSection() {
               <div className="mb-4 flex justify-end gap-2" dir="ltr">
                 <button
                   type="button"
+                  disabled={!hasMorePrev}
                   onClick={() => scrollCarousel(-1)}
                   aria-label={t("landing.featured.previousProjects", "Previous projects")}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D0D9EA] bg-white text-[#1B3A6B] transition-colors hover:bg-[#E5ECF6]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D0D9EA] bg-white text-[#1B3A6B] transition-colors hover:bg-[#E5ECF6] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <FiChevronLeft aria-hidden="true" />
                 </button>
                 <button
                   type="button"
+                  disabled={!hasMoreNext}
                   onClick={() => scrollCarousel(1)}
                   aria-label={t("landing.featured.nextProjects", "Next projects")}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D0D9EA] bg-white text-[#1B3A6B] transition-colors hover:bg-[#E5ECF6]"
+                  className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                    hasMoreNext
+                      ? "border-[#1B3A6B] bg-[#1B3A6B] text-white shadow-sm hover:bg-[#2B5FA6]"
+                      : "border-[#D0D9EA] bg-white text-[#1B3A6B] hover:bg-[#E5ECF6]"
+                  }`}
                 >
                   <FiChevronRight aria-hidden="true" />
                 </button>
@@ -174,6 +236,7 @@ export default function LandingFeaturedSection() {
                 dragConstraints={dragConstraints}
                 dragElastic={0.08}
                 dragMomentum={false}
+                onPointerDown={stopPeekAnimation}
                 style={{ x: carouselX }}
                 className="flex w-full cursor-grab gap-6 touch-pan-y select-none active:cursor-grabbing"
               >
@@ -191,7 +254,10 @@ export default function LandingFeaturedSection() {
                       project={project}
                       segment={segment}
                       onEnquire={(p, seg) =>
-                        setSelectedProject({ project: p, segment: seg })
+                        setEnquiryTarget({ project: p, segment: seg })
+                      }
+                      onViewDetails={(p, seg) =>
+                        setDetailsTarget({ project: p, segment: seg })
                       }
                     />
                   </motion.div>
@@ -203,10 +269,17 @@ export default function LandingFeaturedSection() {
       </div>
 
       <ProjectEnquiryModal
-        isOpen={Boolean(selectedProject)}
-        onClose={() => setSelectedProject(null)}
-        project={selectedProject?.project ?? null}
-        segment={selectedProject?.segment ?? "mid"}
+        isOpen={Boolean(enquiryTarget)}
+        onClose={() => setEnquiryTarget(null)}
+        project={enquiryTarget?.project ?? null}
+        segment={enquiryTarget?.segment ?? "mid"}
+      />
+
+      <LandingProjectDetailsModal
+        isOpen={Boolean(detailsTarget)}
+        onClose={() => setDetailsTarget(null)}
+        project={detailsTarget?.project ?? null}
+        segment={detailsTarget?.segment ?? "mid"}
       />
     </section>
   );

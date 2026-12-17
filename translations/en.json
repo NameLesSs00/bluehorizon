@@ -1028,10 +1028,10 @@
       "nameLabel": "Your Name *",
       "namePlaceholder": "Full name",
       "phoneLabel": "Phone / WhatsApp *",
-      "budgetLabel": "Purchase Budget (Optional)",
-      "selectBudget": "Select budget range",
-      "timeframeLabel": "Expected Purchase Timeframe",
-      "selectTimeframe": "Select timeframe",
+      "budgetLabel": "Purchase Budget *",
+      "selectBudget": "Select budget range *",
+      "timeframeLabel": "Purchase Timeframe *",
+      "selectTimeframe": "Select timeframe *",
       "namePhoneRequired": "Please enter your name and phone / WhatsApp number.",
       "submitting": "Sending...",
       "thankYouTitle": "Thank you! Request received.",
@@ -1092,12 +1092,20 @@
       "installmentHighlight": "0% interest installment plan",
       "verifiedTitle": "Verified developer contract",
       "enquireBtn": "Get Payment Plan & Details",
+      "viewProjectDetails": "View Project Details",
       "viewFullProject": "View full project page"
     },
     "modal": {
       "eyebrow": "PROJECT ENQUIRY",
       "subtitle": "Receive the latest unit availability, floor plans, and installment schedule.",
       "submit": "Request Payment Plan"
+    },
+    "detailsModal": {
+      "overview": "Project Overview",
+      "paymentPlans": "Payment Plans",
+      "facilities": "Facilities & Amenities",
+      "delivery": "Delivery",
+      "enquireHeading": "Get Prices & Payment Plan"
     },
     "catalogue": {
       "eyebrow": "FULL PROPERTY CATALOGUE",
