@@ -219,11 +219,10 @@ export default function LandingFeaturedSection() {
                   disabled={!hasMoreNext}
                   onClick={() => scrollCarousel(1)}
                   aria-label={t("landing.featured.nextProjects", "Next projects")}
-                  className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                    hasMoreNext
-                      ? "border-[#1B3A6B] bg-[#1B3A6B] text-white shadow-sm hover:bg-[#2B5FA6]"
-                      : "border-[#D0D9EA] bg-white text-[#1B3A6B] hover:bg-[#E5ECF6]"
-                  }`}
+                  className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${hasMoreNext
+                    ? "border-[#1B3A6B] bg-[#1B3A6B] text-white shadow-sm hover:bg-[#2B5FA6]"
+                    : "border-[#D0D9EA] bg-white text-[#1B3A6B] hover:bg-[#E5ECF6]"
+                    }`}
                 >
                   <FiChevronRight aria-hidden="true" />
                 </button>
