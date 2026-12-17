@@ -33,20 +33,23 @@ export default function LandingNavbar() {
       dir={direction}
       className="sticky top-0 z-40 w-full border-b border-[#E2E8F3] bg-white/95 backdrop-blur-md"
     >
-      <div className="mx-auto flex h-[78px] max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[70px] sm:h-[76px] xl:h-[88px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={handleLogoClick}
           aria-label={locale === "ar" ? "العودة إلى الأعلى" : "Back to top"}
           className="flex shrink-0 cursor-pointer items-center focus:outline-none"
         >
-          <div className="relative h-13 w-44 sm:h-14 sm:w-52">
+          <div className="relative h-[52px] w-[172px] sm:h-[60px] sm:w-[200px] xl:h-[72px] xl:w-[216px] 2xl:w-[240px]">
             <Image
               src="/logo.svg"
               alt="Blue Horizon"
               fill
               priority
-              className="object-contain"
+              style={{
+                filter: "drop-shadow(0 3px 6px rgba(27, 58, 107, 0.24))",
+              }}
+              className="object-contain object-center transition-transform duration-300 hover:scale-[1.02]"
             />
           </div>
         </button>
