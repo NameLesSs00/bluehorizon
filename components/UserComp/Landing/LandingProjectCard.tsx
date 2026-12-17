@@ -70,6 +70,7 @@ export default function LandingProjectCard({
     : t("landing.featured.exclusiveBadge", "Exclusive Offer");
 
   const projectTypes = project.projectTypes ?? [];
+  const shortDescription = project.description?.trim().replace(/\s+/g, " ") ?? "";
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[18px] border border-[#E2E8F3] bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
@@ -136,6 +137,12 @@ export default function LandingProjectCard({
             {priceDisplay}
           </span>
         </div>
+
+        {shortDescription && (
+          <p className="mt-2 line-clamp-2 text-[12.5px] leading-relaxed text-[#65706B]">
+            {shortDescription}
+          </p>
+        )}
 
         <div className="mt-2.5 rounded-xl border border-[#E2E8F3] bg-[#F9F7F4] p-2.5">
           <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#B8963E]">
