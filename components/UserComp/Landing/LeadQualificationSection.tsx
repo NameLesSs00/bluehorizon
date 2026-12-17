@@ -207,20 +207,13 @@ export default function LeadQualificationSection() {
                             setBudget(item.label);
                             setStep(2);
                           }}
-                          className={`flex min-h-[54px] items-center justify-between gap-2 rounded-xl border px-4 py-3.5 text-start text-[14px] font-semibold transition-all ${
+                          className={`flex min-h-[54px] items-center justify-start gap-2 rounded-xl border px-4 py-3.5 text-start text-[14px] font-semibold transition-all ${
                             selectedBracketId === item.id
                               ? "border-[#1B3A6B] bg-[#1B3A6B] text-white"
                               : "border-[#D0D9EA] bg-[#F9F7F4] text-[#202326] hover:border-[#2B5FA6] hover:bg-white"
                           }`}
                         >
                           <span>{item.label}</span>
-                          {item.count > 0 && (
-                            <span className="shrink-0 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-[#1B3A6B]">
-                              {locale === "ar"
-                                ? `${item.count} مشاريع`
-                                : `${item.count} projects`}
-                            </span>
-                          )}
                         </button>
                       ))}
                     </div>
