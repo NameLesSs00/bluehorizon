@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { FiChevronDown, FiMessageSquare, FiPhone, FiUser } from "react-icons/fi";
 import { useTranslation } from "@/features/i18n/useTranslation";
+import { captureUtmAttribution } from "@/shared/utils/utmTracker";
 
 interface LandingLeadFieldsProps {
   name: string;
@@ -35,12 +37,35 @@ export default function LandingLeadFields({
   surfaceClassName = "bg-[#F9F7F4]",
 }: LandingLeadFieldsProps) {
   const { t, locale } = useTranslation();
+  const [utmValues, setUtmValues] = useState({
+    utm_source: "",
+    utm_medium: "",
+    utm_campaign: "",
+    utm_content: "",
+    utm_term: "",
+  });
+
+  useEffect(() => {
+    const utm = captureUtmAttribution();
+    setUtmValues({
+      utm_source: utm.utm_source || "",
+      utm_medium: utm.utm_medium || "",
+      utm_campaign: utm.utm_campaign || "",
+      utm_content: utm.utm_content || "",
+      utm_term: utm.utm_term || "",
+    });
+  }, []);
 
   const inputClass = `w-full h-11 rounded-xl border border-[#D0D9EA] ${surfaceClassName} py-2.5 ps-10 pe-3.5 text-[14px] text-[#202326] placeholder:text-[#8B9590] shadow-2xs transition-all duration-200 outline-none focus:border-[#2B5FA6] focus:bg-white focus:ring-3 focus:ring-[#2B5FA6]/12`;
   const selectClass = `w-full h-11 appearance-none rounded-xl border border-[#D0D9EA] ${surfaceClassName} ps-3.5 pe-9 py-2.5 text-[13.5px] text-[#202326] shadow-2xs transition-all duration-200 outline-none focus:border-[#2B5FA6] focus:bg-white focus:ring-3 focus:ring-[#2B5FA6]/12`;
 
   return (
     <div className="space-y-3.5">
+      <input type="hidden" name="utm_source" value={utmValues.utm_source} readOnly />
+      <input type="hidden" name="utm_medium" value={utmValues.utm_medium} readOnly />
+      <input type="hidden" name="utm_campaign" value={utmValues.utm_campaign} readOnly />
+      <input type="hidden" name="utm_content" value={utmValues.utm_content} readOnly />
+      <input type="hidden" name="utm_term" value={utmValues.utm_term} readOnly />
       <div
         className={
           twoColumnsOnSm

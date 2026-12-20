@@ -16,18 +16,19 @@ export interface CrmLeadWebhookPayload {
 }
 
 export function buildFullNotes(payload: CrmLeadWebhookPayload): string {
-  const utmParts = [
-    payload.utm.utm_source ? `utm_source=${payload.utm.utm_source}` : null,
-    payload.utm.utm_medium ? `utm_medium=${payload.utm.utm_medium}` : null,
-    payload.utm.utm_campaign ? `utm_campaign=${payload.utm.utm_campaign}` : null,
-    payload.utm.utm_term ? `utm_term=${payload.utm.utm_term}` : null,
-    payload.utm.utm_content ? `utm_content=${payload.utm.utm_content}` : null,
-    payload.utm.utm_id ? `utm_id=${payload.utm.utm_id}` : null,
-    payload.utm.fbclid ? `fbclid=${payload.utm.fbclid}` : null,
-    payload.utm.gclid ? `gclid=${payload.utm.gclid}` : null,
+  const utmReadableParts = [
+    payload.utm.utm_source ? `Source: ${payload.utm.utm_source}` : null,
+    payload.utm.utm_medium ? `Medium: ${payload.utm.utm_medium}` : null,
+    payload.utm.utm_campaign ? `Campaign: ${payload.utm.utm_campaign}` : null,
+    payload.utm.utm_content ? `Content: ${payload.utm.utm_content}` : null,
+    payload.utm.utm_term ? `Term: ${payload.utm.utm_term}` : null,
+    payload.utm.utm_id ? `Campaign ID: ${payload.utm.utm_id}` : null,
+    payload.utm.fbclid ? `FBCLID: ${payload.utm.fbclid}` : null,
+    payload.utm.gclid ? `GCLID: ${payload.utm.gclid}` : null,
   ].filter(Boolean);
 
   return [
+    ...utmReadableParts,
     payload.notes?.trim() ? `Notes: ${payload.notes.trim()}` : null,
     payload.budget ? `Budget: ${payload.budget}` : null,
     payload.timeframe ? `Timeframe: ${payload.timeframe}` : null,
@@ -35,7 +36,6 @@ export function buildFullNotes(payload: CrmLeadWebhookPayload): string {
     payload.projectName ? `Project: ${payload.projectName}` : null,
     `Section: ${payload.sourceSection}`,
     `Lang: ${payload.locale.toUpperCase()}`,
-    utmParts.length ? `UTM: ${utmParts.join("&")}` : null,
     payload.utm.landing_page ? `Page: ${payload.utm.landing_page}` : null,
   ]
     .filter(Boolean)

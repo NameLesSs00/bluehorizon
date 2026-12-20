@@ -56,19 +56,43 @@ function writeStorageRaw(value: string): void {
   }
 }
 
+const INDIVIDUAL_SESSION_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+] as const;
+
 export function getStoredAttribution(): UtmAttribution {
   if (typeof window === "undefined") return {};
+  let parsed: UtmAttribution = {};
   try {
     const raw = readStorageRaw();
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as UtmAttribution;
-    if (parsed.expires_at && Date.now() > parsed.expires_at) {
-      return {};
+    if (raw) {
+      const candidate = JSON.parse(raw) as UtmAttribution;
+      if (!candidate.expires_at || Date.now() <= candidate.expires_at) {
+        parsed = candidate;
+      }
     }
-    return parsed;
   } catch {
-    return {};
+    parsed = {};
   }
+
+  try {
+    for (const key of INDIVIDUAL_SESSION_KEYS) {
+      if (!parsed[key]) {
+        const val = window.sessionStorage.getItem(key);
+        if (val && val.trim()) {
+          parsed[key] = val.trim();
+        }
+      }
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+
+  return parsed;
 }
 
 export function captureUtmAttribution(): UtmAttribution {
@@ -85,6 +109,17 @@ export function captureUtmAttribution(): UtmAttribution {
       (next as Record<string, string | number | undefined>)[key] = val.trim();
       hasNewParams = true;
     }
+  }
+
+  try {
+    for (const key of INDIVIDUAL_SESSION_KEYS) {
+      const saved = next[key];
+      if (saved) {
+        window.sessionStorage.setItem(key, saved);
+      }
+    }
+  } catch {
+    // Ignore storage quota / privacy mode errors
   }
 
   if (hasNewParams || !next.landing_page) {
