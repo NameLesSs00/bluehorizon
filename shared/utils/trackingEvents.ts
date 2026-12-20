@@ -1,7 +1,11 @@
 "use client";
 
 import { sendMetaCapiEvent } from "@/features/tracking/metaCapiAction";
-import { getStoredAttribution } from "./utmTracker";
+import {
+  buildUtmCustomData,
+  getEffectiveFbc,
+  getStoredAttribution,
+} from "./utmTracker";
 
 declare global {
   interface Window {
@@ -38,13 +42,14 @@ export function trackLeadSubmission(payload: LeadTrackingPayload): void {
 
   const eventId = generateEventId();
   const utm = getStoredAttribution();
+  const utmCustomData = buildUtmCustomData(utm);
+
   const customData: Record<string, string | number | undefined> = {
     content_name: payload.sourceSection,
     content_category: payload.projectName || "General Inquiry",
     ...(payload.budget ? { budget: payload.budget } : {}),
     ...(payload.timeframe ? { timeframe: payload.timeframe } : {}),
-    ...(utm.utm_source ? { utm_source: utm.utm_source } : {}),
-    ...(utm.utm_campaign ? { utm_campaign: utm.utm_campaign } : {}),
+    ...utmCustomData,
   };
 
   if (typeof window.fbq === "function") {
@@ -58,7 +63,7 @@ export function trackLeadSubmission(payload: LeadTrackingPayload): void {
     phone: payload.phone,
     firstName: payload.firstName,
     fbp: getCookieValue("_fbp"),
-    fbc: getCookieValue("_fbc"),
+    fbc: getEffectiveFbc(utm),
     customData,
   });
 }
@@ -71,11 +76,14 @@ export function trackWhatsAppClick(
 
   const eventId = generateEventId();
   const utm = getStoredAttribution();
+  const utmCustomData = buildUtmCustomData(utm);
+  const fbp = getCookieValue("_fbp");
+  const fbc = getEffectiveFbc(utm);
+
   const customData: Record<string, string | number | undefined> = {
     content_name: placement,
     content_category: projectName || "WhatsApp Consultation",
-    ...(utm.utm_source ? { utm_source: utm.utm_source } : {}),
-    ...(utm.utm_campaign ? { utm_campaign: utm.utm_campaign } : {}),
+    ...utmCustomData,
   };
 
   if (typeof window.fbq === "function") {
@@ -89,8 +97,17 @@ export function trackWhatsAppClick(
     eventName: "Contact",
     eventId,
     eventSourceUrl: window.location.href,
-    fbp: getCookieValue("_fbp"),
-    fbc: getCookieValue("_fbc"),
+    fbp,
+    fbc,
+    customData,
+  });
+
+  void sendMetaCapiEvent({
+    eventName: "WhatsAppClick",
+    eventId: `${eventId}_wa`,
+    eventSourceUrl: window.location.href,
+    fbp,
+    fbc,
     customData,
   });
 }

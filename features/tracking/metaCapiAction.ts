@@ -27,11 +27,26 @@ function normalizePhone(phone?: string): string | undefined {
   return digits.length >= 6 ? sha256Normalized(digits) : undefined;
 }
 
+function sanitizeCustomData(
+  customData?: Record<string, string | number | undefined>
+): Record<string, string | number> | undefined {
+  if (!customData) return undefined;
+  const cleaned: Record<string, string | number> = {};
+  for (const [key, val] of Object.entries(customData)) {
+    if (typeof val === "number" && !Number.isNaN(val)) {
+      cleaned[key] = val;
+    } else if (typeof val === "string" && val.trim()) {
+      cleaned[key] = val.trim();
+    }
+  }
+  return Object.keys(cleaned).length > 0 ? cleaned : undefined;
+}
+
 export async function sendMetaCapiEvent(
   input: MetaCapiEventInput
 ): Promise<{ sent: boolean }> {
-  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
-  const accessToken = process.env.META_CAPI_ACCESS_TOKEN;
+  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
+  const accessToken = process.env.META_CAPI_ACCESS_TOKEN?.trim();
 
   if (!pixelId || !accessToken) {
     return { sent: false };
@@ -47,6 +62,8 @@ export async function sendMetaCapiEvent(
 
     const hashedPhone = normalizePhone(input.phone);
     const hashedName = sha256Normalized(input.firstName);
+    const cleanedCustomData = sanitizeCustomData(input.customData);
+    const testEventCode = process.env.META_CAPI_TEST_EVENT_CODE?.trim();
 
     const userData: Record<string, unknown> = {
       ...(clientIp ? { client_ip_address: clientIp } : {}),
@@ -68,12 +85,10 @@ export async function sendMetaCapiEvent(
             ? { event_source_url: input.eventSourceUrl }
             : {}),
           user_data: userData,
-          ...(input.customData ? { custom_data: input.customData } : {}),
+          ...(cleanedCustomData ? { custom_data: cleanedCustomData } : {}),
         },
       ],
-      ...(process.env.META_CAPI_TEST_EVENT_CODE
-        ? { test_event_code: process.env.META_CAPI_TEST_EVENT_CODE }
-        : {}),
+      ...(testEventCode ? { test_event_code: testEventCode } : {}),
     };
 
     const endpoint = `https://graph.facebook.com/v21.0/${encodeURIComponent(

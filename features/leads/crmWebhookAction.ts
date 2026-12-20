@@ -1,51 +1,42 @@
 "use server";
 
-import { UtmAttribution } from "@/shared/utils/utmTracker";
+import {
+  buildExtendedCrmBody,
+  buildMinimalCrmBody,
+  CrmLeadWebhookPayload,
+} from "./crmPayloadBuilder";
 
-export interface CrmLeadWebhookPayload {
-  name: string;
-  phone: string;
-  email?: string;
-  bestTimeToContact?: string;
-  budget?: string;
-  timeframe?: string;
-  notes?: string;
-  projectName?: string;
-  sourceSection: string;
-  locale: string;
-  utm: UtmAttribution;
-  submittedAt: string;
-}
+export type { CrmLeadWebhookPayload };
 
 export interface CrmForwardResult {
   forwarded: boolean;
   error?: string;
 }
 
-function buildFullNotes(payload: CrmLeadWebhookPayload): string {
-  const utmParts = [
-    payload.utm.utm_source ? `utm_source=${payload.utm.utm_source}` : null,
-    payload.utm.utm_medium ? `utm_medium=${payload.utm.utm_medium}` : null,
-    payload.utm.utm_campaign ? `utm_campaign=${payload.utm.utm_campaign}` : null,
-    payload.utm.utm_term ? `utm_term=${payload.utm.utm_term}` : null,
-    payload.utm.utm_content ? `utm_content=${payload.utm.utm_content}` : null,
-    payload.utm.fbclid ? `fbclid=${payload.utm.fbclid}` : null,
-    payload.utm.gclid ? `gclid=${payload.utm.gclid}` : null,
-  ].filter(Boolean);
+async function postToWebhook(
+  webhookUrl: string,
+  body: Record<string, string>
+): Promise<{ ok: boolean; status: number; message?: string }> {
+  const response = await fetch(webhookUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(body),
+  });
 
-  return [
-    payload.notes?.trim() ? `Notes: ${payload.notes.trim()}` : null,
-    payload.budget ? `Budget: ${payload.budget}` : null,
-    payload.timeframe ? `Timeframe: ${payload.timeframe}` : null,
-    payload.bestTimeToContact ? `Best Time: ${payload.bestTimeToContact}` : null,
-    payload.projectName ? `Project: ${payload.projectName}` : null,
-    `Section: ${payload.sourceSection}`,
-    `Lang: ${payload.locale.toUpperCase()}`,
-    utmParts.length ? `UTM: ${utmParts.join("&")}` : null,
-    payload.utm.landing_page ? `Page: ${payload.utm.landing_page}` : null,
-  ]
-    .filter(Boolean)
-    .join(" | ");
+  const data = (await response.json().catch(() => null)) as {
+    status?: boolean;
+    code?: number;
+    message?: string;
+  } | null;
+
+  return {
+    ok: response.ok && (!data || data.status !== false),
+    status: response.status,
+    message: data?.message,
+  };
 }
 
 export async function forwardLeadToCrm(
@@ -57,34 +48,29 @@ export async function forwardLeadToCrm(
   }
 
   try {
-    const webhookBody = {
-      full_name: payload.name.trim(),
-      mobile: payload.phone.trim(),
-    };
-
-    const response = await fetch(webhookUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(webhookBody),
-    });
-
-    const data = (await response.json().catch(() => null)) as {
-      status?: boolean;
-      code?: number;
-      message?: string;
-    } | null;
-
-    if (!response.ok || (data && data.status === false)) {
-      return {
-        forwarded: false,
-        error: data?.message || `CRM returned status ${response.status}`,
-      };
+    const extendedAttempt = await postToWebhook(
+      webhookUrl,
+      buildExtendedCrmBody(payload)
+    );
+    if (extendedAttempt.ok) {
+      return { forwarded: true };
     }
 
-    return { forwarded: true };
+    const minimalAttempt = await postToWebhook(
+      webhookUrl,
+      buildMinimalCrmBody(payload)
+    );
+    if (minimalAttempt.ok) {
+      return { forwarded: true };
+    }
+
+    return {
+      forwarded: false,
+      error:
+        minimalAttempt.message ||
+        extendedAttempt.message ||
+        `CRM returned status ${minimalAttempt.status}`,
+    };
   } catch (err) {
     return {
       forwarded: false,

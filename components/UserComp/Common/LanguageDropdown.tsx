@@ -98,7 +98,9 @@ export default function LanguageDropdown({
       newPath = `/${targetLocale}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
     }
 
-    router.push(newPath);
+    const search =
+      typeof window !== "undefined" ? window.location.search : "";
+    router.push(`${newPath}${search}`);
     setIsOpen(false);
   }
 

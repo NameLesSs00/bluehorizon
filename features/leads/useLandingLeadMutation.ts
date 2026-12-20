@@ -4,6 +4,11 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { trackLeadSubmission } from "@/shared/utils/trackingEvents";
 import { getStoredAttribution } from "@/shared/utils/utmTracker";
+import {
+  buildExtendedCrmBody,
+  buildMinimalCrmBody,
+  CrmLeadWebhookPayload,
+} from "./crmPayloadBuilder";
 import { forwardLeadToCrm } from "./crmWebhookAction";
 
 export interface LandingLeadInput {
@@ -36,23 +41,17 @@ function isValidPhoneForCrm(normalized: string): boolean {
   return digits.length >= 10 && digits.length <= 15;
 }
 
-async function sendDirectClientWebhook(
+async function postClientWebhook(
   webhookUrl: string,
-  input: LandingLeadInput
-): Promise<{ forwarded: boolean; error?: string }> {
-  const mobile = normalizeMobile(input.phone);
-  const webhookBody = {
-    full_name: input.name.trim(),
-    mobile,
-  };
-
+  body: Record<string, string>
+): Promise<{ ok: boolean; status: number; message?: string }> {
   const response = await fetch(webhookUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
     },
-    body: JSON.stringify(webhookBody),
+    body: JSON.stringify(body),
   });
 
   const data = (await response.json().catch(() => null)) as {
@@ -61,20 +60,44 @@ async function sendDirectClientWebhook(
     message?: string;
   } | null;
 
-  if (!response.ok || (data && data.status === false)) {
-    const rawMsg = data?.message || "";
-    const friendlyMsg = rawMsg.toLowerCase().includes("can't add lead")
-      ? input.locale === "ar"
-        ? "تعذر قبول رقم الهاتف. يرجى إدخال رقم هاتف أو واتساب صحيح (مثال: +201000000000)."
-        : "Please enter a valid mobile / WhatsApp number (e.g. +201000000000)."
-      : rawMsg || `CRM returned status ${response.status}`;
-    return {
-      forwarded: false,
-      error: friendlyMsg,
-    };
+  return {
+    ok: response.ok && (!data || data.status !== false),
+    status: response.status,
+    message: data?.message,
+  };
+}
+
+async function sendDirectClientWebhook(
+  webhookUrl: string,
+  payload: CrmLeadWebhookPayload
+): Promise<{ forwarded: boolean; error?: string }> {
+  const extendedAttempt = await postClientWebhook(
+    webhookUrl,
+    buildExtendedCrmBody(payload)
+  );
+  if (extendedAttempt.ok) {
+    return { forwarded: true };
   }
 
-  return { forwarded: true };
+  const minimalAttempt = await postClientWebhook(
+    webhookUrl,
+    buildMinimalCrmBody(payload)
+  );
+  if (minimalAttempt.ok) {
+    return { forwarded: true };
+  }
+
+  const rawMsg = minimalAttempt.message || extendedAttempt.message || "";
+  const friendlyMsg = rawMsg.toLowerCase().includes("can't add lead")
+    ? payload.locale === "ar"
+      ? "تعذر قبول رقم الهاتف. يرجى إدخال رقم هاتف أو واتساب صحيح (مثال: +201000000000)."
+      : "Please enter a valid mobile / WhatsApp number (e.g. +201000000000)."
+    : rawMsg || `CRM returned status ${minimalAttempt.status}`;
+
+  return {
+    forwarded: false,
+    error: friendlyMsg,
+  };
 }
 
 export function useLandingLeadMutation(onSuccessCallback?: () => void) {
@@ -92,25 +115,24 @@ export function useLandingLeadMutation(onSuccessCallback?: () => void) {
         );
       }
 
+      const crmPayload: CrmLeadWebhookPayload = {
+        name: input.name.trim(),
+        phone: normalizedPhone,
+        email: input.email?.trim() || undefined,
+        bestTimeToContact: input.bestTimeToContact?.trim() || undefined,
+        budget: input.budget || undefined,
+        timeframe: input.timeframe || undefined,
+        notes: input.notes?.trim() || undefined,
+        projectName: input.projectName || undefined,
+        sourceSection: input.sourceSection,
+        locale: input.locale,
+        utm,
+        submittedAt: new Date().toISOString(),
+      };
+
       const result = PUBLIC_CRM_WEBHOOK_URL
-        ? await sendDirectClientWebhook(PUBLIC_CRM_WEBHOOK_URL, {
-            ...input,
-            phone: normalizedPhone,
-          })
-        : await forwardLeadToCrm({
-            name: input.name.trim(),
-            phone: normalizedPhone,
-            email: input.email?.trim() || undefined,
-            bestTimeToContact: input.bestTimeToContact?.trim() || undefined,
-            budget: input.budget || undefined,
-            timeframe: input.timeframe || undefined,
-            notes: input.notes?.trim() || undefined,
-            projectName: input.projectName || undefined,
-            sourceSection: input.sourceSection,
-            locale: input.locale,
-            utm,
-            submittedAt: new Date().toISOString(),
-          });
+        ? await sendDirectClientWebhook(PUBLIC_CRM_WEBHOOK_URL, crmPayload)
+        : await forwardLeadToCrm(crmPayload);
 
       if (!result.forwarded) {
         throw new Error(
