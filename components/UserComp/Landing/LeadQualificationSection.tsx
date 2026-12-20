@@ -108,21 +108,25 @@ export default function LeadQualificationSection() {
       : `Hello, I'm looking for a property in Hurghada. Budget: ${budget || "Flexible"} | Timeframe: ${timeframe || "Flexible"}`;
 
   return (
-    <section ref={ref} dir={direction} className="bg-[#F9F7F4] py-12 sm:py-16">
+    <section
+      ref={ref}
+      dir={direction}
+      className="bg-gradient-to-b from-[#EDF2FA] to-[#E4ECF7] py-12 sm:py-16"
+    >
       <div className="mx-auto max-w-[960px] px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 22 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.65, ease: LUXURY_EASE }}
-          className="rounded-[24px] border border-[#E2E8F3] bg-white p-5 shadow-sm sm:p-10"
+          className="rounded-[24px] border border-[#2B5FA6]/40 bg-gradient-to-br from-[#12284A] via-[#1B3A6B] to-[#244D8A] p-5 text-white shadow-xl sm:p-10"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B8963E]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#E2C275]">
                 {t("landing.quiz.eyebrow", "QUICK PROPERTY MATCH")}
               </p>
               <h2
-                className="mt-1.5 text-[22px] font-bold text-[#202326] sm:text-[30px]"
+                className="mt-1.5 text-[22px] font-bold text-white sm:text-[30px]"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
                 {t(
@@ -133,7 +137,7 @@ export default function LeadQualificationSection() {
             </div>
 
             {!done && (
-              <span className="rounded-full bg-[#E5ECF6] px-3.5 py-1 text-[12px] font-semibold text-[#1B3A6B]">
+              <span className="rounded-full border border-white/20 bg-white/12 px-3.5 py-1 text-[12px] font-semibold text-white">
                 {t("landing.quiz.stepLabel", "Step {step} of 3").replace(
                   "{step}",
                   String(step)
@@ -143,9 +147,9 @@ export default function LeadQualificationSection() {
           </div>
 
           {!done && (
-            <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-[#E2E8F3]">
+            <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-white/15">
               <div
-                className="h-full rounded-full bg-[#B8963E] transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-[#D4A843] to-[#E8C97A] transition-all duration-300"
                 style={{ width: `${(step / 3) * 100}%` }}
               />
             </div>
@@ -194,7 +198,7 @@ export default function LeadQualificationSection() {
                     exit={{ opacity: 0, x: isRtl ? 12 : -12 }}
                     transition={{ duration: 0.25 }}
                   >
-                    <p className="text-[15px] font-semibold text-[#202326]">
+                    <p className="text-[15px] font-semibold text-white/95">
                       {t("landing.quiz.q1", "1. What is your preferred purchase budget?")}
                     </p>
                     <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -209,8 +213,8 @@ export default function LeadQualificationSection() {
                           }}
                           className={`flex min-h-[54px] items-center justify-start gap-2 rounded-xl border px-4 py-3.5 text-start text-[14px] font-semibold transition-all ${
                             selectedBracketId === item.id
-                              ? "border-[#1B3A6B] bg-[#1B3A6B] text-white"
-                              : "border-[#D0D9EA] bg-[#F9F7F4] text-[#202326] hover:border-[#2B5FA6] hover:bg-white"
+                              ? "border-[#E2C275] bg-white text-[#1B3A6B] shadow-md"
+                              : "border-white/20 bg-white/10 text-white hover:border-[#E2C275]/80 hover:bg-white/20"
                           }`}
                         >
                           <span>{item.label}</span>
@@ -228,7 +232,7 @@ export default function LeadQualificationSection() {
                     exit={{ opacity: 0, x: isRtl ? 12 : -12 }}
                     transition={{ duration: 0.25 }}
                   >
-                    <p className="text-[15px] font-semibold text-[#202326]">
+                    <p className="text-[15px] font-semibold text-white/95">
                       {t("landing.quiz.q2", "2. When are you planning to purchase?")}
                     </p>
                     <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -242,8 +246,8 @@ export default function LeadQualificationSection() {
                           }}
                           className={`min-h-[54px] rounded-xl border px-4 py-3.5 text-start text-[14px] font-semibold transition-all ${
                             timeframe === item.value
-                              ? "border-[#1B3A6B] bg-[#1B3A6B] text-white"
-                              : "border-[#D0D9EA] bg-[#F9F7F4] text-[#202326] hover:border-[#2B5FA6] hover:bg-white"
+                              ? "border-[#E2C275] bg-white text-[#1B3A6B] shadow-md"
+                              : "border-white/20 bg-white/10 text-white hover:border-[#E2C275]/80 hover:bg-white/20"
                           }`}
                         >
                           {item.label}
@@ -254,7 +258,7 @@ export default function LeadQualificationSection() {
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#65706B] hover:text-[#1B3A6B]"
+                      className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-white/80 hover:text-white"
                     >
                       <FiArrowLeft className={`h-4 w-4 ${isRtl ? "rotate-180" : ""}`} />
                       <span>{t("landing.common.back", "Back")}</span>
@@ -273,8 +277,8 @@ export default function LeadQualificationSection() {
                     className="space-y-4"
                   >
                     {activeMatches.length > 0 && (
-                      <div className="rounded-xl border border-[#E2E8F3] bg-[#F9F7F4] p-4">
-                        <p className="text-[12px] font-bold uppercase tracking-wider text-[#2B5FA6]">
+                      <div className="rounded-xl border border-white/15 bg-white/10 p-4">
+                        <p className="text-[12px] font-bold uppercase tracking-wider text-[#E2C275]">
                           {locale === "ar"
                             ? "مشاريع مطابقة لميزانيتك:"
                             : "Matching live projects in your budget:"}
@@ -283,7 +287,7 @@ export default function LeadQualificationSection() {
                           {activeMatches.map(({ project, price }) => (
                             <span
                               key={project.id}
-                              className="rounded-lg border border-[#D0D9EA] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#202326]"
+                              className="rounded-lg bg-white px-3 py-1.5 text-[12px] font-semibold text-[#1B3A6B]"
                             >
                               {project.name} ({formatQuizMoney(price, currentCurrency)})
                             </span>
@@ -292,7 +296,7 @@ export default function LeadQualificationSection() {
                       </div>
                     )}
 
-                    <p className="text-[15px] font-semibold text-[#202326]">
+                    <p className="text-[15px] font-semibold text-white/95">
                       {t(
                         "landing.quiz.q3",
                         "3. Where should we send your matching property options?"
@@ -308,13 +312,14 @@ export default function LeadQualificationSection() {
                       onNotesChange={setNotes}
                       twoColumnsOnSm
                       showLabels={false}
+                      surfaceClassName="bg-white"
                     />
 
                     <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
                       <button
                         type="button"
                         onClick={() => setStep(2)}
-                        className="inline-flex items-center gap-1.5 self-start text-[13px] font-semibold text-[#65706B] hover:text-[#1B3A6B]"
+                        className="inline-flex items-center gap-1.5 self-start text-[13px] font-semibold text-white/80 hover:text-white"
                       >
                         <FiArrowLeft className={`h-4 w-4 ${isRtl ? "rotate-180" : ""}`} />
                         <span>{t("landing.common.back", "Back")}</span>
@@ -330,7 +335,7 @@ export default function LeadQualificationSection() {
                         <button
                           type="submit"
                           disabled={leadMutation.isPending}
-                          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#1B3A6B] px-6 py-3 text-[14px] font-semibold text-white hover:bg-[#2B5FA6] disabled:opacity-60"
+                          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#B8963E] px-6 py-3 text-[14px] font-semibold text-white hover:bg-[#D4A843] disabled:opacity-60"
                         >
                           <FiSend className="h-4 w-4" />
                           <span>

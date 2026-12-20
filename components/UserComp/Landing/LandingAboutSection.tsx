@@ -85,7 +85,12 @@ export default function LandingAboutSection() {
   ];
 
   return (
-    <section ref={ref} id="about" dir={direction} className="bg-white py-12 sm:py-16 lg:py-20">
+    <section
+      ref={ref}
+      id="about"
+      dir={direction}
+      className="bg-gradient-to-b from-[#F4F7FC] to-[#E6EEF9] py-12 sm:py-16 lg:py-20"
+    >
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
           <motion.div
@@ -94,11 +99,11 @@ export default function LandingAboutSection() {
             transition={{ duration: 0.6, ease: LUXURY_EASE }}
             className="lg:col-span-5"
           >
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B8963E]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2B5FA6]">
               {t("landing.about.eyebrow", "ABOUT BLUE HORIZON")}
             </p>
             <h2
-              className="mt-2 text-[26px] font-bold leading-tight text-[#202326] sm:text-[34px] lg:text-[38px]"
+              className="mt-2 text-[26px] font-bold leading-tight text-[#12284A] sm:text-[34px] lg:text-[38px]"
               style={{ fontFamily: "var(--font-manrope)" }}
             >
               {t(
@@ -106,23 +111,26 @@ export default function LandingAboutSection() {
                 "Your Trusted Real Estate Partner in Hurghada"
               )}
             </h2>
-            <p className="mt-4 text-[15px] leading-[1.65] text-[#65706B]">
+            <p className="mt-4 text-[15px] leading-[1.65] text-[#455670]">
               {t(
                 "landing.about.description",
                 "Blue Horizon specializes in verified coastal compounds, investment apartments, and holiday homes across Hurghada, Sahl Hasheesh, El Gouna, and Magawish. We guide local and international buyers from shortlist to handover with complete transparency."
               )}
             </p>
 
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-[#E2E8F3] pt-6">
+            <div className="mt-8 grid grid-cols-3 gap-3 border-t border-[#C8D7EC] pt-6">
               {metrics.map((m) => (
-                <div key={m.label}>
+                <div
+                  key={m.label}
+                  className="rounded-2xl border border-[#C8D7EC] bg-white/90 p-3.5 shadow-2xs"
+                >
                   <p
-                    className="text-[26px] font-bold text-[#1B3A6B] sm:text-[32px]"
+                    className="text-[24px] font-bold text-[#1B3A6B] sm:text-[30px]"
                     style={{ fontFamily: "var(--font-manrope)" }}
                   >
                     {m.value}
                   </p>
-                  <p className="mt-1 text-[12px] leading-snug text-[#65706B]">
+                  <p className="mt-1 text-[11.5px] leading-snug text-[#455670]">
                     {m.label}
                   </p>
                 </div>
@@ -138,18 +146,18 @@ export default function LandingAboutSection() {
                 variants={cardGridItemVariants}
                 initial="hidden"
                 animate={inView ? "visible" : "hidden"}
-                className="rounded-[18px] border border-[#E2E8F3] bg-[#F9F7F4] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2B5FA6]/40 hover:shadow-xs"
+                className="rounded-[18px] border border-[#C8D7EC] bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1B3A6B] hover:shadow-md"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B3A6B] text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#1B3A6B] to-[#2B5FA6] text-white shadow-xs">
                   <Icon className="h-5 w-5" />
                 </div>
                 <h3
-                  className="mt-3.5 text-[16px] font-bold text-[#202326]"
+                  className="mt-3.5 text-[16px] font-bold text-[#1B3A6B]"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
                   {title}
                 </h3>
-                <p className="mt-1.5 text-[13px] leading-[1.55] text-[#65706B]">
+                <p className="mt-1.5 text-[13px] leading-[1.55] text-[#455670]">
                   {desc}
                 </p>
               </motion.div>
