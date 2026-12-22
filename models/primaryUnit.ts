@@ -1,7 +1,21 @@
 import { LocalizedText } from "./faq";
-import { PropertyType, PROPERTY_TYPE_LABELS } from "./resale";
+import {
+  MaintenanceType,
+  MAINTENANCE_TYPE_LABELS,
+  normalizeMaintenancePayload,
+  parseMaintenanceType,
+  PropertyType,
+  PROPERTY_TYPE_LABELS,
+} from "./resale";
 
-export { PropertyType, PROPERTY_TYPE_LABELS };
+export {
+  MaintenanceType,
+  MAINTENANCE_TYPE_LABELS,
+  normalizeMaintenancePayload,
+  parseMaintenanceType,
+  PropertyType,
+  PROPERTY_TYPE_LABELS,
+};
 
 export interface PrimaryUnitPrice {
   id: number;
@@ -45,6 +59,10 @@ export interface PrimaryUnitItem {
   floorName: string;
   isFeatured: boolean;
   isActive: boolean;
+  isMaintenance?: boolean;
+  maintenanceType?: string | MaintenanceType | null;
+  maintenanceTotalPrice?: number | null;
+  maintenanceYearlyPrice?: number | null;
   projectId?: number;
   projectName?: string;
   prices: PrimaryUnitPrice[];
@@ -99,6 +117,10 @@ export interface PrimaryUnitFormPayload {
   isFeatured: boolean;
   priceUSD: number;
   serviceIds: number[];
+  isMaintenance: boolean;
+  maintenanceType: MaintenanceType | null;
+  maintenanceTotalPrice: number | null;
+  maintenanceYearlyPrice: number | null;
 }
 
 export interface LocalizedPrimaryUnitDetails {
@@ -119,6 +141,10 @@ export interface LocalizedPrimaryUnitDetails {
   isActive: boolean;
   priceUSD: number;
   serviceIds: number[];
+  isMaintenance: boolean;
+  maintenanceType: MaintenanceType | null;
+  maintenanceTotalPrice: number | null;
+  maintenanceYearlyPrice: number | null;
   images: PrimaryUnitImageItem[];
 }
 

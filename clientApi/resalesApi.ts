@@ -2,7 +2,10 @@ import { apiClient, API_BASE_URL } from "./apiConfig";
 import { ApiResponse } from "@/models/admin";
 import {
   LocalizedResaleDetails,
+  normalizeMaintenancePayload,
   PaginatedResalesData,
+  parseMaintenanceType,
+  PropertyType,
   ResaleFormPayload,
   ResaleImageItem,
   ResaleItem,
@@ -146,6 +149,10 @@ export async function getFullLocalizedResale(
     isActive: baseItem?.isActive ?? true,
     serviceIds: baseItem?.services?.map((s) => s.id) || [],
     priceUSD,
+    isMaintenance: baseItem?.isMaintenance ?? false,
+    maintenanceType: parseMaintenanceType(baseItem?.maintenanceType),
+    maintenanceTotalPrice: baseItem?.maintenanceTotalPrice ?? null,
+    maintenanceYearlyPrice: baseItem?.maintenanceYearlyPrice ?? null,
     imageUrls: baseItem?.imageUrls || [],
   };
 }
@@ -153,9 +160,13 @@ export async function getFullLocalizedResale(
 export async function createResale(
   payload: ResaleFormPayload
 ): Promise<ApiResponse<{ id: number; message?: string }>> {
+  const normalized = normalizeMaintenancePayload(payload);
   const response = await apiClient.post<ApiResponse<{ id: number; message?: string }>>(
     "/api/resales",
-    payload
+    {
+      ...normalized,
+      propertyType: PropertyType[normalized.propertyType] || "Apartment",
+    }
   );
   return response.data;
 }
@@ -166,7 +177,7 @@ export async function updateResale(
 ): Promise<ApiResponse<boolean>> {
   const response = await apiClient.put<ApiResponse<boolean>>(
     `/api/resales/${id}`,
-    payload
+    normalizeMaintenancePayload(payload)
   );
   return response.data;
 }

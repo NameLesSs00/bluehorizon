@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { FiUpload, FiX } from "react-icons/fi";
 import { toast } from "sonner";
 import AdminSlideDrawer from "@/components/adminComp/Common/AdminSlideDrawer";
-import { PropertyType, ResaleFormPayload, ResaleItem } from "@/models/resale";
+import {
+  MaintenanceType,
+  parseMaintenanceType,
+  PropertyType,
+  ResaleFormPayload,
+  ResaleItem,
+} from "@/models/resale";
 import {
   useCreateResaleMutation,
   useLocalizedResaleQuery,
@@ -35,6 +41,10 @@ const defaultForm: ResaleFormPayload = {
   isFeatured: false,
   serviceIds: [],
   priceUSD: 100000,
+  isMaintenance: false,
+  maintenanceType: null,
+  maintenanceTotalPrice: null,
+  maintenanceYearlyPrice: null,
 };
 
 export default function ResaleFormDrawer({
@@ -75,6 +85,10 @@ export default function ResaleFormDrawer({
           isFeatured: detailsData.isFeatured,
           serviceIds: detailsData.serviceIds,
           priceUSD: detailsData.priceUSD,
+          isMaintenance: detailsData.isMaintenance,
+          maintenanceType: detailsData.maintenanceType,
+          maintenanceTotalPrice: detailsData.maintenanceTotalPrice,
+          maintenanceYearlyPrice: detailsData.maintenanceYearlyPrice,
         });
       } else {
         const usdPrice =
@@ -97,6 +111,10 @@ export default function ResaleFormDrawer({
           isFeatured: resaleToEdit.isFeatured ?? false,
           serviceIds: resaleToEdit.services?.map((s) => s.id) || [],
           priceUSD: usdPrice,
+          isMaintenance: resaleToEdit.isMaintenance ?? false,
+          maintenanceType: parseMaintenanceType(resaleToEdit.maintenanceType),
+          maintenanceTotalPrice: resaleToEdit.maintenanceTotalPrice ?? null,
+          maintenanceYearlyPrice: resaleToEdit.maintenanceYearlyPrice ?? null,
         });
       }
     } else {
@@ -127,6 +145,21 @@ export default function ResaleFormDrawer({
     if (formData.area <= 0) {
       toast.error("Property area must be greater than zero");
       return;
+    }
+    if (formData.isMaintenance) {
+      const mType = formData.maintenanceType ?? MaintenanceType.OneTime;
+      const activePrice =
+        mType === MaintenanceType.Yearly
+          ? formData.maintenanceYearlyPrice
+          : formData.maintenanceTotalPrice;
+      if (!activePrice || activePrice <= 0) {
+        toast.error(
+          mType === MaintenanceType.Yearly
+            ? "Maintenance yearly price (USD) must be greater than zero"
+            : "Maintenance total price (USD) must be greater than zero"
+        );
+        return;
+      }
     }
 
     if (isEditMode && editId) {

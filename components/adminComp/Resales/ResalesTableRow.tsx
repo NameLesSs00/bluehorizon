@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -11,7 +11,13 @@ import {
   FiTrash2,
   FiXCircle,
 } from "react-icons/fi";
-import { PROPERTY_TYPE_LABELS, PropertyType, ResaleItem } from "@/models/resale";
+import {
+  MaintenanceType,
+  parseMaintenanceType,
+  PROPERTY_TYPE_LABELS,
+  PropertyType,
+  ResaleItem,
+} from "@/models/resale";
 import { getFullResaleMediaUrl } from "@/clientApi/resalesApi";
 import {
   useDeleteResaleMutation,
@@ -64,6 +70,18 @@ export default function ResalesTableRow({
     typeof resale.propertyType === "string"
       ? resale.propertyType
       : PROPERTY_TYPE_LABELS[propertyTypeNum] || "Resale";
+
+  const maintenanceLabel = (() => {
+    if (!resale.isMaintenance) return null;
+    const mType = parseMaintenanceType(resale.maintenanceType);
+    if (mType === MaintenanceType.Yearly && resale.maintenanceYearlyPrice) {
+      return `Maint: ${activeCurrency} ${Number(resale.maintenanceYearlyPrice).toLocaleString("en-US")}/yr`;
+    }
+    if (resale.maintenanceTotalPrice) {
+      return `Maint: ${activeCurrency} ${Number(resale.maintenanceTotalPrice).toLocaleString("en-US")} (One-Time)`;
+    }
+    return null;
+  })();
 
   return (
     <tr className="transition-colors hover:bg-[#F0F3FA]/50">
@@ -133,6 +151,11 @@ export default function ResalesTableRow({
       <td className="px-6 py-5">
         <p className="text-[14px] font-bold text-[#2B5FA6]">{formatPrice()}</p>
         <span className="text-[10px] text-[#65706B]">converted price</span>
+        {maintenanceLabel && (
+          <p className="mt-1 text-[11px] font-medium text-[#1B3A6B]">
+            {maintenanceLabel}
+          </p>
+        )}
       </td>
 
       {/* 4. Status & Badges */}

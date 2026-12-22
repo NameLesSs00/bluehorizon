@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import { FiCheck, FiDollarSign, FiPlus, FiStar } from "react-icons/fi";
+import UnitMaintenanceFields from "@/components/adminComp/Common/UnitMaintenanceFields";
 import { ResaleFormPayload } from "@/models/resale";
 import { useServicesQuery } from "@/features/services/useServicesQueries";
 
@@ -65,6 +66,22 @@ export default function ResalePricingServicesFields({
           The backend automatically computes and maintains equivalent prices in EUR, GBP, and EGP.
         </p>
       </div>
+
+      {/* Maintenance Fee */}
+      <UnitMaintenanceFields
+        value={{
+          isMaintenance: formData.isMaintenance,
+          maintenanceType: formData.maintenanceType,
+          maintenanceTotalPrice: formData.maintenanceTotalPrice,
+          maintenanceYearlyPrice: formData.maintenanceYearlyPrice,
+        }}
+        onChange={(next) =>
+          onChange((prev) => ({
+            ...prev,
+            ...next,
+          }))
+        }
+      />
 
       {/* Featured Toggle */}
       <div className="flex items-center justify-between rounded-xl border border-[#E2E8F3] bg-[#F7F9F8] p-3.5">

@@ -28,6 +28,84 @@ export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   [PropertyType.StudioCompact]: "Studio (Compact)",
 };
 
+export enum MaintenanceType {
+  OneTime = 0,
+  Yearly = 1,
+}
+
+export const MAINTENANCE_TYPE_LABELS: Record<MaintenanceType, string> = {
+  [MaintenanceType.OneTime]: "One-Time",
+  [MaintenanceType.Yearly]: "Yearly",
+};
+
+export function parseMaintenanceType(
+  value: string | number | null | undefined
+): MaintenanceType | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (value === MaintenanceType.OneTime || value === "0") {
+    return MaintenanceType.OneTime;
+  }
+  if (value === MaintenanceType.Yearly || value === "1") {
+    return MaintenanceType.Yearly;
+  }
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase().replace(/[\s_-]/g, "");
+    if (normalized === "onetime") return MaintenanceType.OneTime;
+    if (normalized === "yearly") return MaintenanceType.Yearly;
+  }
+  return null;
+}
+
+export interface MaintenanceFieldsPayload {
+  isMaintenance: boolean;
+  maintenanceType: MaintenanceType | null;
+  maintenanceTotalPrice: number | null;
+  maintenanceYearlyPrice: number | null;
+}
+
+export function normalizeMaintenancePayload<
+  T extends MaintenanceFieldsPayload,
+>(payload: T): T {
+  if (!payload.isMaintenance) {
+    return {
+      ...payload,
+      isMaintenance: false,
+      maintenanceType: null,
+      maintenanceTotalPrice: null,
+      maintenanceYearlyPrice: null,
+    };
+  }
+
+  const resolvedType =
+    parseMaintenanceType(payload.maintenanceType) ?? MaintenanceType.OneTime;
+
+  if (resolvedType === MaintenanceType.Yearly) {
+    return {
+      ...payload,
+      isMaintenance: true,
+      maintenanceType: MaintenanceType.Yearly,
+      maintenanceTotalPrice: null,
+      maintenanceYearlyPrice:
+        payload.maintenanceYearlyPrice !== null &&
+        payload.maintenanceYearlyPrice !== undefined
+          ? Number(payload.maintenanceYearlyPrice)
+          : null,
+    };
+  }
+
+  return {
+    ...payload,
+    isMaintenance: true,
+    maintenanceType: MaintenanceType.OneTime,
+    maintenanceTotalPrice:
+      payload.maintenanceTotalPrice !== null &&
+      payload.maintenanceTotalPrice !== undefined
+        ? Number(payload.maintenanceTotalPrice)
+        : null,
+    maintenanceYearlyPrice: null,
+  };
+}
+
 export interface ResalePrice {
   id: number;
   currency: string;
@@ -68,6 +146,10 @@ export interface ResaleItem {
   propertyType: string | PropertyType;
   isFeatured: boolean;
   isActive: boolean;
+  isMaintenance?: boolean;
+  maintenanceType?: string | MaintenanceType | null;
+  maintenanceTotalPrice?: number | null;
+  maintenanceYearlyPrice?: number | null;
   projectName?: string;
   project?: ResaleProjectRef | null;
   prices: ResalePrice[];
@@ -121,6 +203,10 @@ export interface ResaleFormPayload {
   isFeatured: boolean;
   serviceIds: number[];
   priceUSD: number;
+  isMaintenance: boolean;
+  maintenanceType: MaintenanceType | null;
+  maintenanceTotalPrice: number | null;
+  maintenanceYearlyPrice: number | null;
 }
 
 export interface LocalizedResaleDetails {
@@ -141,6 +227,10 @@ export interface LocalizedResaleDetails {
   isActive: boolean;
   serviceIds: number[];
   priceUSD: number;
+  isMaintenance: boolean;
+  maintenanceType: MaintenanceType | null;
+  maintenanceTotalPrice: number | null;
+  maintenanceYearlyPrice: number | null;
   imageUrls: string[];
 }
 

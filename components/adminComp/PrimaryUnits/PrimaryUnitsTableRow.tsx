@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -12,6 +12,8 @@ import {
   FiXCircle,
 } from "react-icons/fi";
 import {
+  MaintenanceType,
+  parseMaintenanceType,
   PrimaryUnitItem,
   PROPERTY_TYPE_LABELS,
   PropertyType,
@@ -69,6 +71,18 @@ export default function PrimaryUnitsTableRow({
     typeof unit.propertyType === "string"
       ? unit.propertyType
       : PROPERTY_TYPE_LABELS[propertyTypeNum] || "Unit";
+
+  const maintenanceLabel = (() => {
+    if (!unit.isMaintenance) return null;
+    const mType = parseMaintenanceType(unit.maintenanceType);
+    if (mType === MaintenanceType.Yearly && unit.maintenanceYearlyPrice) {
+      return `Maint: ${activeCurrency} ${Number(unit.maintenanceYearlyPrice).toLocaleString("en-US")}/yr`;
+    }
+    if (unit.maintenanceTotalPrice) {
+      return `Maint: ${activeCurrency} ${Number(unit.maintenanceTotalPrice).toLocaleString("en-US")} (One-Time)`;
+    }
+    return null;
+  })();
 
   return (
     <tr className="transition-colors hover:bg-[#F0F3FA]/50">
@@ -138,6 +152,11 @@ export default function PrimaryUnitsTableRow({
       <td className="px-6 py-5">
         <p className="text-[14px] font-bold text-[#2B5FA6]">{formatPrice()}</p>
         <span className="text-[10px] text-[#65706B]">converted price</span>
+        {maintenanceLabel && (
+          <p className="mt-1 text-[11px] font-medium text-[#1B3A6B]">
+            {maintenanceLabel}
+          </p>
+        )}
       </td>
 
       {/* 4. Status & Badges */}

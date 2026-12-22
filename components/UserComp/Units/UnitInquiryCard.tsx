@@ -1,21 +1,44 @@
 "use client";
 
 import { useState } from "react";
+import { FiTool } from "react-icons/fi";
 import { createContact } from "@/clientApi/contactsApi";
+import { useTranslation } from "@/features/i18n/useTranslation";
+import { MaintenanceType } from "@/models/resale";
+import { formatUnitMaintenance } from "./unitTypes";
 
 interface UnitInquiryCardProps {
   priceFormatted: string;
+  currency?: string;
   unitTitle: string;
   unitId: number;
   unitType: "primary" | "resale";
+  isMaintenance?: boolean;
+  maintenanceType?: MaintenanceType | null;
+  maintenanceTotalPrice?: number | null;
+  maintenanceYearlyPrice?: number | null;
 }
 
 export default function UnitInquiryCard({
   priceFormatted,
+  currency,
   unitTitle,
   unitId,
   unitType,
+  isMaintenance,
+  maintenanceType,
+  maintenanceTotalPrice,
+  maintenanceYearlyPrice,
 }: UnitInquiryCardProps) {
+  const { locale } = useTranslation();
+  const maintenanceInfo = formatUnitMaintenance({
+    isMaintenance,
+    maintenanceType,
+    maintenanceTotalPrice,
+    maintenanceYearlyPrice,
+    currency,
+    locale,
+  });
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -76,6 +99,21 @@ export default function UnitInquiryCard({
         >
           {priceFormatted}
         </span>
+
+        {maintenanceInfo && (
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-[#B8963E]/35 bg-[#FBF8F1] px-3 py-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#6B7570]">
+              <FiTool className="h-3.5 w-3.5 shrink-0 text-[#B8963E]" />
+              <span>{maintenanceInfo.label}</span>
+            </span>
+            <span
+              className="font-bold text-[#1B3A6B]"
+              style={{ fontFamily: "var(--font-manrope)" }}
+            >
+              {maintenanceInfo.value}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Inquiry Form */}

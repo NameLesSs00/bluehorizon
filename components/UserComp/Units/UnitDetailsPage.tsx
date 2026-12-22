@@ -17,9 +17,13 @@ import { getResaleById, getFullResaleMediaUrl } from "@/clientApi/resalesApi";
 import { resolveUnitByNameOrId } from "@/clientApi/resolversApi";
 import { useTranslation } from "@/features/i18n/useTranslation";
 import { useCurrencyStore } from "@/features/currency/useCurrencyStore";
-import { PROPERTY_TYPE_LABELS, ResaleItem } from "@/models/resale";
+import {
+  parseMaintenanceType,
+  PROPERTY_TYPE_LABELS,
+  ResaleItem,
+} from "@/models/resale";
 import { PrimaryUnitItem } from "@/models/primaryUnit";
-import { NormalizedUnitDetails } from "./unitTypes";
+import { NormalizedUnitDetails, resolveUnitPrice } from "./unitTypes";
 
 interface UnitDetailsPageProps {
   id?: number;
@@ -86,12 +90,10 @@ export default function UnitDetailsPage({
 
   if (type === "primary" && primaryRes) {
     const p = primaryRes as PrimaryUnitItem;
-    const priceUSD =
-      p.prices?.find((pr) => pr.currency === "USD")?.price || p.prices?.[0]?.price;
-    const priceFormatted =
-      typeof priceUSD === "number" && priceUSD > 0
-        ? `$ ${priceUSD.toLocaleString("en-US")}`
-        : "Price on request";
+    const { rawPrice, displayCurr, priceFormatted } = resolveUnitPrice(
+      p.prices,
+      currentCurrency
+    );
 
     const catName =
       typeof p.propertyType === "number"
@@ -110,8 +112,8 @@ export default function UnitDetailsPage({
       title: p.name,
       description: p.description,
       priceFormatted,
-      rawPrice: priceUSD,
-      currency: "USD",
+      rawPrice,
+      currency: displayCurr,
       area: p.area,
       bedrooms: p.noBedRoom,
       bathrooms: p.noBathRoom,
@@ -126,15 +128,17 @@ export default function UnitDetailsPage({
       images,
       services: p.services || [],
       reviews: p.reviews || [],
+      isMaintenance: p.isMaintenance ?? false,
+      maintenanceType: parseMaintenanceType(p.maintenanceType),
+      maintenanceTotalPrice: p.maintenanceTotalPrice ?? null,
+      maintenanceYearlyPrice: p.maintenanceYearlyPrice ?? null,
     };
   } else if (type === "resale" && resaleRes) {
     const r = resaleRes as ResaleItem;
-    const priceUSD =
-      r.prices?.find((pr) => pr.currency === "USD")?.price || r.prices?.[0]?.price;
-    const priceFormatted =
-      typeof priceUSD === "number" && priceUSD > 0
-        ? `$ ${priceUSD.toLocaleString("en-US")}`
-        : "Price on request";
+    const { rawPrice, displayCurr, priceFormatted } = resolveUnitPrice(
+      r.prices,
+      currentCurrency
+    );
 
     const catName =
       typeof r.propertyType === "number"
@@ -152,8 +156,8 @@ export default function UnitDetailsPage({
       title: r.name,
       description: r.description,
       priceFormatted,
-      rawPrice: priceUSD,
-      currency: "USD",
+      rawPrice,
+      currency: displayCurr,
       area: r.area,
       bedrooms: r.noBedRoom,
       bathrooms: r.noBathRoom,
@@ -168,6 +172,10 @@ export default function UnitDetailsPage({
       images,
       services: r.services || [],
       reviews: [],
+      isMaintenance: r.isMaintenance ?? false,
+      maintenanceType: parseMaintenanceType(r.maintenanceType),
+      maintenanceTotalPrice: r.maintenanceTotalPrice ?? null,
+      maintenanceYearlyPrice: r.maintenanceYearlyPrice ?? null,
     };
   }
 
@@ -219,12 +227,17 @@ export default function UnitDetailsPage({
 
         <UnitSpecsBar
           priceFormatted={unit.priceFormatted}
+          currency={unit.currency}
           area={unit.area}
           bedrooms={unit.bedrooms}
           bathrooms={unit.bathrooms}
           kitchens={unit.kitchens}
           floorNumber={unit.floorNumber}
           propertyType={unit.propertyType}
+          isMaintenance={unit.isMaintenance}
+          maintenanceType={unit.maintenanceType}
+          maintenanceTotalPrice={unit.maintenanceTotalPrice}
+          maintenanceYearlyPrice={unit.maintenanceYearlyPrice}
         />
 
         {/* Content Two-Column Layout */}
@@ -238,6 +251,11 @@ export default function UnitDetailsPage({
                 floorName={unit.floorName}
                 markerId={unit.markerId}
                 projectName={unit.projectName}
+                currency={unit.currency}
+                isMaintenance={unit.isMaintenance}
+                maintenanceType={unit.maintenanceType}
+                maintenanceTotalPrice={unit.maintenanceTotalPrice}
+                maintenanceYearlyPrice={unit.maintenanceYearlyPrice}
               />
 
               <UnitFacilitiesSection services={unit.services} />
@@ -255,9 +273,14 @@ export default function UnitDetailsPage({
             <div className="w-full lg:w-1/3">
               <UnitInquiryCard
                 priceFormatted={unit.priceFormatted}
+                currency={unit.currency}
                 unitTitle={unit.title}
                 unitId={unit.id}
                 unitType={unit.type}
+                isMaintenance={unit.isMaintenance}
+                maintenanceType={unit.maintenanceType}
+                maintenanceTotalPrice={unit.maintenanceTotalPrice}
+                maintenanceYearlyPrice={unit.maintenanceYearlyPrice}
               />
             </div>
           </div>

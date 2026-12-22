@@ -1,9 +1,53 @@
-﻿interface UnitOverviewSectionProps {
+"use client";
+
+import { useTranslation } from "@/features/i18n/useTranslation";
+import { MaintenanceType } from "@/models/resale";
+
+interface UnitOverviewSectionProps {
   description?: string;
   view?: string;
   floorName?: string;
   markerId?: string;
   projectName?: string;
+  currency?: string;
+  isMaintenance?: boolean;
+  maintenanceType?: MaintenanceType | null;
+  maintenanceTotalPrice?: number | null;
+  maintenanceYearlyPrice?: number | null;
+}
+
+const MAINTENANCE_COPY: Record<
+  string,
+  { oneTimeLabel: string; yearlyLabel: string; perYear: string }
+> = {
+  en: {
+    oneTimeLabel: "Maintenance (One-Time)",
+    yearlyLabel: "Maintenance (Yearly)",
+    perYear: "/ year",
+  },
+  ar: {
+    oneTimeLabel: "الصيانة (دفعة واحدة)",
+    yearlyLabel: "الصيانة (سنوية)",
+    perYear: "/ سنة",
+  },
+  de: {
+    oneTimeLabel: "Wartung (Einmalig)",
+    yearlyLabel: "Wartung (Jährlich)",
+    perYear: "/ Jahr",
+  },
+  ru: {
+    oneTimeLabel: "Обслуживание (Разово)",
+    yearlyLabel: "Обслуживание (Ежегодно)",
+    perYear: "/ год",
+  },
+};
+
+function getCurrencyPrefix(currency?: string): string {
+  const code = (currency || "USD").toUpperCase();
+  if (code === "USD") return "$";
+  if (code === "EUR") return "€";
+  if (code === "GBP") return "£";
+  return `${code} `;
 }
 
 export default function UnitOverviewSection({
@@ -12,12 +56,46 @@ export default function UnitOverviewSection({
   floorName,
   markerId,
   projectName,
+  currency,
+  isMaintenance,
+  maintenanceType,
+  maintenanceTotalPrice,
+  maintenanceYearlyPrice,
 }: UnitOverviewSectionProps) {
+  const { locale } = useTranslation();
+  const copy = MAINTENANCE_COPY[locale] || MAINTENANCE_COPY.en;
+  const currPrefix = getCurrencyPrefix(currency);
+
+  const maintenanceAttr = (() => {
+    if (!isMaintenance) return null;
+    if (
+      maintenanceType === MaintenanceType.Yearly &&
+      typeof maintenanceYearlyPrice === "number" &&
+      maintenanceYearlyPrice > 0
+    ) {
+      return {
+        label: copy.yearlyLabel,
+        value: `${currPrefix}${maintenanceYearlyPrice.toLocaleString("en-US")} ${copy.perYear}`,
+      };
+    }
+    if (
+      typeof maintenanceTotalPrice === "number" &&
+      maintenanceTotalPrice > 0
+    ) {
+      return {
+        label: copy.oneTimeLabel,
+        value: `${currPrefix}${maintenanceTotalPrice.toLocaleString("en-US")}`,
+      };
+    }
+    return null;
+  })();
+
   const metaAttributes = [
     { label: "Project", value: projectName },
     { label: "View", value: view },
     { label: "Floor", value: floorName },
     { label: "Unit Reference", value: markerId ? `#${markerId}` : null },
+    ...(maintenanceAttr ? [maintenanceAttr] : []),
   ].filter((attr) => Boolean(attr.value));
 
   if (!description && metaAttributes.length === 0) {
@@ -68,4 +146,3 @@ export default function UnitOverviewSection({
     </section>
   );
 }
-

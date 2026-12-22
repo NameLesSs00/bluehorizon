@@ -2,7 +2,9 @@ import { apiClient, API_BASE_URL } from "./apiConfig";
 import { ApiResponse } from "@/models/admin";
 import {
   LocalizedPrimaryUnitDetails,
+  normalizeMaintenancePayload,
   PaginatedPrimaryUnitsData,
+  parseMaintenanceType,
   PrimaryUnitFormPayload,
   PrimaryUnitImageItem,
   PrimaryUnitItem,
@@ -150,6 +152,10 @@ export async function getFullLocalizedPrimaryUnit(
     isActive: baseItem?.isActive ?? true,
     priceUSD,
     serviceIds: baseItem?.services?.map((s) => s.id) || [],
+    isMaintenance: baseItem?.isMaintenance ?? false,
+    maintenanceType: parseMaintenanceType(baseItem?.maintenanceType),
+    maintenanceTotalPrice: baseItem?.maintenanceTotalPrice ?? null,
+    maintenanceYearlyPrice: baseItem?.maintenanceYearlyPrice ?? null,
     images: baseItem?.images || [],
   };
 }
@@ -157,9 +163,13 @@ export async function getFullLocalizedPrimaryUnit(
 export async function createPrimaryUnit(
   payload: PrimaryUnitFormPayload
 ): Promise<ApiResponse<{ id: number; message?: string }>> {
+  const normalized = normalizeMaintenancePayload(payload);
   const response = await apiClient.post<ApiResponse<{ id: number; message?: string }>>(
     "/api/primary-units",
-    payload
+    {
+      ...normalized,
+      propertyType: PropertyType[normalized.propertyType] || "Apartment",
+    }
   );
   return response.data;
 }
@@ -168,9 +178,13 @@ export async function updatePrimaryUnit(
   id: number,
   payload: PrimaryUnitFormPayload
 ): Promise<ApiResponse<boolean>> {
+  const normalized = normalizeMaintenancePayload(payload);
   const response = await apiClient.put<ApiResponse<boolean>>(
     `/api/primary-units/${id}`,
-    payload
+    {
+      ...normalized,
+      propertyType: PropertyType[normalized.propertyType] || "Apartment",
+    }
   );
   return response.data;
 }
