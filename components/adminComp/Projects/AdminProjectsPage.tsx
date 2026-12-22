@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { FiPlus } from "react-icons/fi";
+import { FiList, FiPlus } from "react-icons/fi";
 import AdminShell from "@/components/adminComp/Common/AdminShell";
 import { useProjectsQuery } from "@/features/projects/useProjectsQueries";
 import { useProjectLocationsQuery } from "@/features/projectLocations/useProjectLocationsQueries";
@@ -12,6 +12,7 @@ import ProjectsTable from "./ProjectsTable";
 import ProjectFormDrawer from "./ProjectFormDrawer";
 import ProjectImagesDrawer from "./ProjectImagesDrawer";
 import ProjectPaymentPlansDrawer from "./ProjectPaymentPlansDrawer";
+import ProjectReorderDrawer from "./ProjectReorderDrawer";
 
 export default function AdminProjectsPage() {
   const [pageNumber, setPageNumber] = useState(1);
@@ -53,6 +54,8 @@ export default function AdminProjectsPage() {
 
   const [isPaymentPlansOpen, setIsPaymentPlansOpen] = useState(false);
   const [projectForPaymentPlans, setProjectForPaymentPlans] = useState<ProjectItem | null>(null);
+
+  const [isReorderOpen, setIsReorderOpen] = useState(false);
 
   const projects = useMemo(() => {
     const items = projectsData?.items ?? [];
@@ -111,17 +114,28 @@ export default function AdminProjectsPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setProjectToEdit(null);
-              setIsFormOpen(true);
-            }}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#1B3A6B] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#2B5FA6]"
-          >
-            <FiPlus className="h-4 w-4" />
-            <span>Add New Project</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsReorderOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#D0D9EA] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#1B3A6B] transition-colors hover:bg-[#F0F3FA]"
+            >
+              <FiList className="h-4 w-4" />
+              <span>Reorder Landing Page</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setProjectToEdit(null);
+                setIsFormOpen(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#1B3A6B] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#2B5FA6]"
+            >
+              <FiPlus className="h-4 w-4" />
+              <span>Add New Project</span>
+            </button>
+          </div>
         </div>
 
         {/* Filter Controls */}
@@ -209,6 +223,11 @@ export default function AdminProjectsPage() {
           isOpen={isPaymentPlansOpen}
           onClose={() => setIsPaymentPlansOpen(false)}
           project={projectForPaymentPlans}
+        />
+
+        <ProjectReorderDrawer
+          isOpen={isReorderOpen}
+          onClose={() => setIsReorderOpen(false)}
         />
       </div>
     </AdminShell>

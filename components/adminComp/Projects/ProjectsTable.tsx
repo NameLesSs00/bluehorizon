@@ -137,7 +137,11 @@ export default function ProjectsTable({
                                 <span>Featured</span>
                               </span>
                             )}
-                            {proj.isLandingPage && <span className="rounded-md bg-[#E5ECF6] px-2 py-0.5 text-[10px] font-bold text-[#1B3A6B]">Landing Page</span>}
+                            {proj.isLandingPage && (
+                              <span className="rounded-md bg-[#E5ECF6] px-2 py-0.5 text-[10px] font-bold text-[#1B3A6B]">
+                                Landing Page{proj.displayOrder ? ` #${proj.displayOrder}` : ""}
+                              </span>
+                            )}
                             {proj.projectType && (
                               <span className="rounded-md bg-[#1B3A6B]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B3A6B]">
                                 {PROJECT_TIER_OPTIONS.find((o) => o.value === proj.projectType)?.label ?? proj.projectType}

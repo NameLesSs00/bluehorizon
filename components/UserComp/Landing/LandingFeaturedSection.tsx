@@ -40,9 +40,13 @@ export default function LandingFeaturedSection() {
   });
 
   const displayedProjects = useMemo(() => {
-    const items = (projectsData?.items ?? []).filter(
-      (project) => project.isLandingPage === true
-    );
+    const items = (projectsData?.items ?? [])
+      .filter((project) => project.isLandingPage === true)
+      .sort(
+        (a, b) =>
+          (a.displayOrder ?? Number.MAX_SAFE_INTEGER) -
+          (b.displayOrder ?? Number.MAX_SAFE_INTEGER)
+      );
     return items.map((project) => ({
       project,
       segment: classifyProjectSegment(project),

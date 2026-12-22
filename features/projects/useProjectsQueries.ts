@@ -10,12 +10,14 @@ import {
   getFullLocalizedProject,
   getProjectById,
   getProjects,
+  reorderProjects,
   updateProject,
   uploadProjectImages,
 } from "@/clientApi/projectsApi";
 import {
   CreateProjectRequestDto,
   ProjectsQueryParams,
+  ReorderProjectsRequestDto,
   UpdateProjectRequestDto,
 } from "@/models/project";
 import { showApiErrorToast } from "@/shared/utils/errorHandler";
@@ -252,6 +254,35 @@ export function useDeleteProjectImageMutation() {
     onSuccess: (res) => {
       toast.success(res.message || "Image deleted successfully");
       queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY });
+    },
+    onError: (error) => {
+      showApiErrorToast(error);
+    },
+  });
+}
+
+export function useReorderProjectsMutation(onSuccessCallback?: () => void) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: ReorderProjectsRequestDto) => {
+      const res = await reorderProjects(payload);
+      if (!res.success) {
+        throw new Error(res.message || "Failed to reorder projects");
+      }
+      return res;
+    },
+    onSuccess: async (res) => {
+      toast.success(res.message || "Display order updated successfully");
+      await queryClient.invalidateQueries({
+        queryKey: PROJECTS_QUERY_KEY,
+        refetchType: "all",
+      });
+      queryClient.refetchQueries({
+        queryKey: PROJECTS_QUERY_KEY,
+        type: "active",
+      });
+      onSuccessCallback?.();
     },
     onError: (error) => {
       showApiErrorToast(error);

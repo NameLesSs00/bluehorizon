@@ -7,7 +7,9 @@ import {
   PaginatedProjectsData,
   ProjectItem,
   ProjectPriceDto,
+  ProjectOrderItem,
   ProjectsQueryParams,
+  ReorderProjectsRequestDto,
   SUPPORTED_PROJECT_CURRENCIES,
   UpdateProjectRequestDto,
 } from "@/models/project";
@@ -259,6 +261,16 @@ export async function deleteProjectFacility(projectId: number, faciltyId: number
   const response = await apiClient.delete<ApiResponse<boolean>>("/api/Projects/delete-project-facility", {
     data: { projectId, faciltyId },
   });
+  return response.data;
+}
+
+export async function reorderProjects(
+  payload: ReorderProjectsRequestDto
+): Promise<ApiResponse<ProjectOrderItem[]>> {
+  const response = await apiClient.put<ApiResponse<ProjectOrderItem[]>>(
+    "/api/Projects/reorder",
+    payload
+  );
   return response.data;
 }
 

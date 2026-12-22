@@ -52,6 +52,7 @@ export interface ProjectItem {
   id: number;
   name: string;
   description: string;
+  displayOrder?: number;
   isLandingPage?: boolean;
   locationId: number | null;
   locationName: string | null;
@@ -133,6 +134,15 @@ export interface CreateProjectRequestDto {
 
 export interface UpdateProjectRequestDto extends CreateProjectRequestDto {
   id: number;
+}
+
+export interface ProjectOrderItem {
+  projectId: number;
+  displayOrder: number;
+}
+
+export interface ReorderProjectsRequestDto {
+  projectOrders: ProjectOrderItem[];
 }
 
 export interface LocalizedProjectDetails {
