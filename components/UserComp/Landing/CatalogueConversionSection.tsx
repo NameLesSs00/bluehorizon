@@ -7,7 +7,6 @@ import { FiCheck, FiFileText, FiSend } from "react-icons/fi";
 import { toast } from "sonner";
 import { getFullProjectImageUrl } from "@/clientApi/projectsApi";
 import TrackedWhatsAppButton from "@/components/UserComp/Common/TrackedWhatsAppButton";
-import { useCurrencyStore } from "@/features/currency/useCurrencyStore";
 import { useTranslation } from "@/features/i18n/useTranslation";
 import { useLandingLeadMutation } from "@/features/leads/useLandingLeadMutation";
 import { usePublicProjectsQuery } from "@/features/projects/useProjectsQueries";
@@ -16,7 +15,6 @@ import LandingLeadFields from "./LandingLeadFields";
 
 export default function CatalogueConversionSection() {
   const { t, locale, direction } = useTranslation();
-  const currentCurrency = useCurrencyStore((state) => state.currentCurrency);
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.15 });
 
@@ -29,7 +27,7 @@ export default function CatalogueConversionSection() {
 
   const { data: projectsData } = usePublicProjectsQuery({
     Language: locale,
-    Currency: currentCurrency,
+    Currency: "USD",
     IsLandingPage: true,
     PageNumber: 1,
     PageSize: 100,

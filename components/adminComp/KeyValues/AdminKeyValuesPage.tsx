@@ -1,18 +1,30 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { FiPlus } from "react-icons/fi";
 import AdminShell from "@/components/adminComp/Common/AdminShell";
 import { KeyValueItem } from "@/models/keyValue";
 import { useKeyValuesQuery } from "@/features/keyValues/useKeyValuesQueries";
+import {
+  LANDING_BUDGETS_KEY,
+  LANDING_TIMEFRAMES_KEY,
+} from "@/features/keyValues/useLandingFormOptions";
 import KeyValuesTable from "./KeyValuesTable";
 import KeyValueFormModal from "./KeyValueFormModal";
+import LandingFormOptionsCard from "./LandingFormOptionsCard";
 
 export default function AdminKeyValuesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<KeyValueItem | null>(null);
 
   const { data: items = [], isLoading } = useKeyValuesQuery();
+  const tableItems = items.filter((item) => {
+    const normalized = item.key.toLowerCase().trim();
+    return (
+      normalized !== LANDING_BUDGETS_KEY &&
+      normalized !== LANDING_TIMEFRAMES_KEY
+    );
+  });
 
   function handleOpenCreate() {
     setEditingItem(null);
@@ -49,6 +61,9 @@ export default function AdminKeyValuesPage() {
           </p>
         </div>
 
+        {/* Landing Form Options */}
+        <LandingFormOptionsCard items={items} isLoading={isLoading} />
+
         {/* Action Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
@@ -56,7 +71,7 @@ export default function AdminKeyValuesPage() {
               className="text-[13px] font-semibold text-[#202326]"
               style={{ fontFamily: "var(--font-inter)" }}
             >
-              Configured Keys ({items.length})
+              Configured Keys ({tableItems.length})
             </span>
           </div>
 
@@ -75,7 +90,7 @@ export default function AdminKeyValuesPage() {
 
         {/* KeyValues Table */}
         <KeyValuesTable
-          items={items}
+          items={tableItems}
           isLoading={isLoading}
           onEdit={handleOpenEdit}
         />

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { FiChevronDown, FiMessageSquare, FiPhone, FiUser } from "react-icons/fi";
 import { useTranslation } from "@/features/i18n/useTranslation";
+import { useLandingFormOptions } from "@/features/keyValues/useLandingFormOptions";
 import { captureUtmAttribution } from "@/shared/utils/utmTracker";
 
 interface LandingLeadFieldsProps {
@@ -37,6 +38,7 @@ export default function LandingLeadFields({
   surfaceClassName = "bg-[#F9F7F4]",
 }: LandingLeadFieldsProps) {
   const { t, locale } = useTranslation();
+  const { budgets, timeframes } = useLandingFormOptions();
   const [utmValues, setUtmValues] = useState({
     utm_source: "",
     utm_medium: "",
@@ -104,11 +106,14 @@ export default function LandingLeadFields({
             <input
               type="tel"
               required
-              minLength={10}
               autoComplete="tel"
               value={phone}
               onChange={(e) => onPhoneChange(e.target.value)}
-              placeholder="+201000000000"
+              placeholder={
+                locale === "ar"
+                  ? "أدخل رقم هاتفك"
+                  : "Enter your phone number"
+              }
               className={inputClass}
             />
           </div>
@@ -140,18 +145,11 @@ export default function LandingLeadFields({
                   <option value="">
                     {t("landing.common.selectBudget", "Select budget range *")}
                   </option>
-                  <option value="Under $75,000">
-                    {t("landing.budgets.under75", "Under $75,000")}
-                  </option>
-                  <option value="$75,000 - $150,000">
-                    {t("landing.budgets.mid", "$75,000 - $150,000")}
-                  </option>
-                  <option value="$150,000 - $250,000">
-                    {t("landing.budgets.high", "$150,000 - $250,000")}
-                  </option>
-                  <option value="$250,000+">
-                    {t("landing.budgets.luxury", "$250,000+")}
-                  </option>
+                  {budgets.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
                 </select>
                 <FiChevronDown className="pointer-events-none absolute top-1/2 end-3 h-4 w-4 -translate-y-1/2 text-[#65706B]" />
               </div>
@@ -175,18 +173,11 @@ export default function LandingLeadFields({
                   <option value="">
                     {t("landing.common.selectTimeframe", "Select timeframe *")}
                   </option>
-                  <option value="Immediately (1-3 months)">
-                    {t("landing.timeframes.immediate", "Immediately (1-3 months)")}
-                  </option>
-                  <option value="Within 3-6 months">
-                    {t("landing.timeframes.months3to6", "Within 3-6 months")}
-                  </option>
-                  <option value="Within 6-12 months">
-                    {t("landing.timeframes.months6to12", "Within 6-12 months")}
-                  </option>
-                  <option value="Exploring options">
-                    {t("landing.timeframes.exploring", "Exploring options")}
-                  </option>
+                  {timeframes.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
                 </select>
                 <FiChevronDown className="pointer-events-none absolute top-1/2 end-3 h-4 w-4 -translate-y-1/2 text-[#65706B]" />
               </div>

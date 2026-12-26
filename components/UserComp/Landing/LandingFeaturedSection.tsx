@@ -2,7 +2,6 @@
 
 import { useMemo, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { useCurrencyStore } from "@/features/currency/useCurrencyStore";
 import { useTranslation } from "@/features/i18n/useTranslation";
 import { usePublicProjectsQuery } from "@/features/projects/useProjectsQueries";
 import { ProjectItem } from "@/models/project";
@@ -18,7 +17,6 @@ import ProjectEnquiryModal from "./ProjectEnquiryModal";
 
 export default function LandingFeaturedSection() {
   const { t, locale, direction } = useTranslation();
-  const currentCurrency = useCurrencyStore((state) => state.currentCurrency);
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, { once: true, amount: 0.1 });
 
@@ -33,7 +31,7 @@ export default function LandingFeaturedSection() {
 
   const { data: projectsData, isLoading } = usePublicProjectsQuery({
     Language: locale,
-    Currency: currentCurrency,
+    Currency: "USD",
     PageNumber: 1,
     PageSize: 100,
     IsLandingPage: true,

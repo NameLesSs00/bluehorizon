@@ -31,14 +31,8 @@ function normalizeMobile(raw: string): string {
 }
 
 function isValidPhoneForCrm(normalized: string): boolean {
-  if (normalized.startsWith("+20")) {
-    return /^\+20(10|11|12|15)\d{8}$/.test(normalized);
-  }
-  if (normalized.startsWith("01")) {
-    return /^01(0|1|2|5)\d{8}$/.test(normalized);
-  }
   const digits = normalized.replace(/[^\d]/g, "");
-  return digits.length >= 10 && digits.length <= 15;
+  return digits.length >= 6 && digits.length <= 20;
 }
 
 async function postClientWebhook(
@@ -90,8 +84,8 @@ async function sendDirectClientWebhook(
   const rawMsg = minimalAttempt.message || extendedAttempt.message || "";
   const friendlyMsg = rawMsg.toLowerCase().includes("can't add lead")
     ? payload.locale === "ar"
-      ? "تعذر قبول رقم الهاتف. يرجى إدخال رقم هاتف أو واتساب صحيح (مثال: +201000000000)."
-      : "Please enter a valid mobile / WhatsApp number (e.g. +201000000000)."
+      ? "تعذر قبول رقم الهاتف. يرجى التحقق من رقم هاتفك والمحاولة مرة أخرى."
+      : "Could not accept this phone number. Please double-check your phone number and try again."
     : rawMsg || `CRM returned status ${minimalAttempt.status}`;
 
   return {
@@ -110,8 +104,8 @@ export function useLandingLeadMutation(onSuccessCallback?: () => void) {
       if (!isValidPhoneForCrm(normalizedPhone)) {
         throw new Error(
           input.locale === "ar"
-            ? "يرجى إدخال رقم هاتف مصري صحيح (11 رقم مثل 01000000000 أو +201000000000) أو رقم دولي صحيح."
-            : "Please enter a valid phone number (e.g. +201000000000 or 01000000000 - Egyptian +20 numbers need 10 digits after +20)."
+            ? "يرجى إدخال رقم هاتف صحيح."
+            : "Please enter a valid phone number."
         );
       }
 

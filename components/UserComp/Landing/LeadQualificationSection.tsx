@@ -5,8 +5,8 @@ import { AnimatePresence, motion, useInView } from "framer-motion";
 import { FiArrowLeft, FiCheckCircle, FiSend } from "react-icons/fi";
 import { toast } from "sonner";
 import TrackedWhatsAppButton from "@/components/UserComp/Common/TrackedWhatsAppButton";
-import { useCurrencyStore } from "@/features/currency/useCurrencyStore";
 import { useTranslation } from "@/features/i18n/useTranslation";
+import { useLandingFormOptions } from "@/features/keyValues/useLandingFormOptions";
 import {
   buildBudgetBrackets,
   formatQuizMoney,
@@ -18,7 +18,7 @@ import LandingLeadFields from "./LandingLeadFields";
 
 export default function LeadQualificationSection() {
   const { t, locale, direction } = useTranslation();
-  const currentCurrency = useCurrencyStore((state) => state.currentCurrency);
+  const { timeframes: configuredTimeframes } = useLandingFormOptions();
   const isRtl = direction === "rtl";
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.15 });
@@ -34,7 +34,7 @@ export default function LeadQualificationSection() {
 
   const { data: projectsData } = usePublicProjectsQuery({
     Language: locale,
-    Currency: currentCurrency,
+    Currency: "USD",
     IsLandingPage: true,
     PageNumber: 1,
     PageSize: 100,
@@ -48,8 +48,8 @@ export default function LeadQualificationSection() {
     [projectsData?.items]
   );
   const brackets = useMemo(
-    () => buildBudgetBrackets(projects, currentCurrency),
-    [projects, currentCurrency]
+    () => buildBudgetBrackets(projects, "USD"),
+    [projects]
   );
 
   const activeMatches = useMemo(() => {
@@ -57,24 +57,10 @@ export default function LeadQualificationSection() {
     return (found?.matches ?? []).slice(0, 3);
   }, [brackets, selectedBracketId]);
 
-  const timeframes = [
-    {
-      value: "Immediately (1-3 months)",
-      label: t("landing.timeframes.immediate", "Immediately (1–3 months)"),
-    },
-    {
-      value: "Within 3-6 months",
-      label: t("landing.timeframes.months3to6", "Within 3–6 months"),
-    },
-    {
-      value: "Within 6-12 months",
-      label: t("landing.timeframes.months6to12", "Within 6–12 months"),
-    },
-    {
-      value: "Exploring options",
-      label: t("landing.timeframes.exploring", "Exploring options"),
-    },
-  ];
+  const timeframes = configuredTimeframes.map((label) => ({
+    value: label,
+    label,
+  }));
 
   const leadMutation = useLandingLeadMutation(() => setDone(true));
 
@@ -289,7 +275,7 @@ export default function LeadQualificationSection() {
                               key={project.id}
                               className="rounded-lg bg-white px-3 py-1.5 text-[12px] font-semibold text-[#1B3A6B]"
                             >
-                              {project.name} ({formatQuizMoney(price, currentCurrency)})
+                              {project.name} ({formatQuizMoney(price, "USD")})
                             </span>
                           ))}
                         </div>

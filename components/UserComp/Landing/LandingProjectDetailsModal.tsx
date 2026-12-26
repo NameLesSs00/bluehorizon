@@ -6,7 +6,6 @@ import { useQuery } from "@tanstack/react-query";
 import { FiCalendar, FiCheckCircle, FiMapPin, FiX } from "react-icons/fi";
 import { fetchPaymentPlans } from "@/clientApi/paymentPlansApi";
 import { getFullProjectImageUrl } from "@/clientApi/projectsApi";
-import { useCurrencyStore } from "@/features/currency/useCurrencyStore";
 import { useTranslation } from "@/features/i18n/useTranslation";
 import { ProjectItem } from "@/models/project";
 import {
@@ -34,7 +33,6 @@ export default function LandingProjectDetailsModal({
   segment,
 }: LandingProjectDetailsModalProps) {
   const { t, locale, direction } = useTranslation();
-  const currentCurrency = useCurrencyStore((state) => state.currentCurrency);
   const isAr = locale === "ar";
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const rawProgress = useMotionValue(0);
@@ -87,7 +85,7 @@ export default function LandingProjectDetailsModal({
 
   const priceDisplay = formatProjectPriceDisplay(
     project,
-    currentCurrency,
+    "USD",
     t("landing.featured.from", "From"),
     t("landing.featured.priceOnRequest", "Price on request")
   );
