@@ -173,7 +173,7 @@ export default function RentalUnitCard({ unit }: RentalUnitCardProps) {
           </span>
         </div>
 
-        <span className="inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] bg-[#B8963E] px-4 py-2.5 text-xs font-semibold text-white transition-colors duration-300 group-hover:bg-[#D4A843]">
+        <span className="inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] bg-[#1B3A6B] px-4 py-2.5 text-xs font-semibold text-white transition-colors duration-300 group-hover:bg-[#2B5FA6]">
           <span>{t("rent.card.viewDetails", "View Details")}</span>
           {isRtl ? (
             <FiChevronLeft className="h-3.5 w-3.5 shrink-0" />

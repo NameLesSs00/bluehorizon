@@ -6,6 +6,7 @@ import PopularAreasSection from "./PopularAreasSection";
 import WhyBlueHorizonSection from "./WhyBlueHorizonSection";
 import HotOffersSection from "./HotOffersSection";
 import FeaturedStandaloneSection from "./FeaturedStandaloneSection";
+import FeaturedResalesSection from "./FeaturedResalesSection";
 import PopularRentalLocationsSection from "./PopularRentalLocationsSection";
 import UnitsForRentSection from "./UnitsForRentSection";
 import HomeBlogsSection from "./HomeBlogsSection";
@@ -31,6 +32,7 @@ export default function HomePage({ initialHeroes }: HomePageProps) {
         <WhyBlueHorizonSection />
         <HotOffersSection />
         <FeaturedStandaloneSection />
+        <FeaturedResalesSection />
         <PopularRentalLocationsSection />
         <UnitsForRentSection />
         <HomeBlogsSection />

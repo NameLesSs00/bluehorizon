@@ -145,6 +145,16 @@
       "viewAll": "View all second hand units",
       "noUnitsFound": "No second hand units available at this time."
     },
+    "featuredResales": {
+      "eyebrow": "READY TO MOVE IN",
+      "heading": "Resale Properties",
+      "subtitle": "Verified resale apartments and villas inside premier Hurghada compounds at competitive prices.",
+      "browseAll": "Browse all compounds",
+      "resaleBadge": "Resale",
+      "viewDetails": "View Details",
+      "priceOnRequest": "Price on request",
+      "noUnitsFound": "No resale properties available at this time."
+    },
     "popularRentalLocations": {
       "eyebrow": "FIND YOUR COMFORTABLE ZONE",
       "heading": "Popular Rental Locations",

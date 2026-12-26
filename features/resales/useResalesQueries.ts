@@ -21,6 +21,8 @@ export function usePublicResalesQuery(params?: ResalesQueryParams) {
       params?.Currency || "USD",
       params?.SearchTerm || "",
       params?.ResaleUnitServiceId ?? "all",
+      params?.IsActive ?? "all",
+      params?.IsFeatured ?? "all",
       params?.PageNumber || 1,
       params?.PageSize || 10,
     ],

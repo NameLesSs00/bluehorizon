@@ -145,6 +145,16 @@
       "viewAll": "Alle Bestandsimmobilien ansehen",
       "noUnitsFound": "Derzeit sind keine Bestandsimmobilien verfügbar."
     },
+    "featuredResales": {
+      "eyebrow": "SOFORT BEZUGSFERTIG",
+      "heading": "Wiederverkaufsimmobilien",
+      "subtitle": "Geprüfte Wiederverkaufswohnungen und Villen in erstklassigen Wohnanlagen in Hurghada.",
+      "browseAll": "Alle Projekte ansehen",
+      "resaleBadge": "Wiederverkauf",
+      "viewDetails": "Details ansehen",
+      "priceOnRequest": "Preis auf Anfrage",
+      "noUnitsFound": "Derzeit sind keine Wiederverkaufsimmobilien verfügbar."
+    },
     "popularRentalLocations": {
       "eyebrow": "IHR WOHLFÜHLORT",
       "heading": "Beliebte Mietstandorte",
